@@ -46,13 +46,13 @@ export const ProjectIdeasShowcase: React.FC<ProjectIdeasShowcaseProps> = ({
   const filteredProjects = projectList.filter((proj) => {
     const matchesDiff =
       selectedDifficulty === 'All' ||
-      proj.difficulty.toLowerCase() === selectedDifficulty.toLowerCase();
+      (proj.difficulty || '').toLowerCase() === selectedDifficulty.toLowerCase();
     const query = searchQuery.toLowerCase();
     const matchesSearch =
       !query ||
-      proj.title.toLowerCase().includes(query) ||
-      proj.techStack.some((t) => t.toLowerCase().includes(query)) ||
-      proj.keySkillsDemonstrated.some((s) => s.toLowerCase().includes(query));
+      (proj.title || '').toLowerCase().includes(query) ||
+      (proj.techStack || []).some((t) => (t || '').toLowerCase().includes(query)) ||
+      (proj.keySkillsDemonstrated || []).some((s) => (s || '').toLowerCase().includes(query));
     return matchesDiff && matchesSearch;
   });
 
@@ -166,7 +166,7 @@ export const ProjectIdeasShowcase: React.FC<ProjectIdeasShowcaseProps> = ({
 
                     {/* Tech Stack Preview */}
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      {proj.techStack.map((tech, tIdx) => (
+                      {(proj.techStack || []).map((tech, tIdx) => (
                         <span
                           key={tIdx}
                           className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold rounded-md"
@@ -207,7 +207,7 @@ export const ProjectIdeasShowcase: React.FC<ProjectIdeasShowcaseProps> = ({
                       <span>Key Resume Competencies Demonstrated:</span>
                     </span>
                     <div className="flex flex-wrap gap-1.5">
-                      {proj.keySkillsDemonstrated.map((skill, sIdx) => (
+                      {(proj.keySkillsDemonstrated || []).map((skill, sIdx) => (
                         <span
                           key={sIdx}
                           className="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 text-xs font-bold rounded-lg"
@@ -225,7 +225,7 @@ export const ProjectIdeasShowcase: React.FC<ProjectIdeasShowcaseProps> = ({
                       <span>Step-by-Step Execution Roadmap:</span>
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                      {proj.stepByStepRoadmap.map((step, stIdx) => (
+                      {(proj.stepByStepRoadmap || []).map((step, stIdx) => (
                         <div
                           key={stIdx}
                           className="p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs space-y-1"
@@ -249,7 +249,7 @@ export const ProjectIdeasShowcase: React.FC<ProjectIdeasShowcaseProps> = ({
                         <span>Free Documentation & Official Resources:</span>
                       </span>
                       <div className="space-y-1.5">
-                        {proj.freeResourcesAndDocs.map((res, rIdx) => (
+                        {(proj.freeResourcesAndDocs || []).map((res, rIdx) => (
                           <a
                             key={rIdx}
                             href={res.url}
@@ -297,7 +297,7 @@ export const ProjectIdeasShowcase: React.FC<ProjectIdeasShowcaseProps> = ({
                     </div>
 
                     <div className="space-y-2">
-                      {proj.resumeBulletPointsToInclude.map((bullet, bIdx) => {
+                      {(proj.resumeBulletPointsToInclude || []).map((bullet, bIdx) => {
                         const copyId = `${projectNumber}-${bIdx}`;
                         const isCopied = copiedBulletId === copyId;
 

@@ -182,6 +182,14 @@ export interface ResumeAnalysisResult {
     detectedSkills: string[];
     education: string[];
     topStrengths: string[];
+    email?: string;
+    phone?: string;
+    location?: string;
+    linkedin?: string;
+    github?: string;
+    summaryBio?: string;
+    technicalSkills?: string[];
+    softSkills?: string[];
   };
   skillGapAnalysis: {
     missingCriticalSkills: MissingSkill[];
@@ -288,10 +296,67 @@ export interface UserProfile {
   preferredSalary?: string;
   skills?: string[];
   bio?: string;
+  linkedinUrl?: string;
+  githubUrl?: string;
+  phone?: string;
   isAdmin: boolean;
   createdAt: string;
   lastLoginAt: string;
   status: 'active' | 'suspended';
+}
+
+export interface AiGeneratedPortfolio {
+  hero: {
+    name: string;
+    title: string;
+    tagline: string;
+    availabilityBadge: string;
+    summaryBio: string;
+  };
+  about: {
+    story: string;
+    stats: { label: string; value: string; detail: string }[];
+    corePhilosophies: string[];
+  };
+  featuredProjects: {
+    title: string;
+    subtitle: string;
+    description: string;
+    architectureHighlights: string[];
+    techStack: string[];
+    liveDemoUrl?: string;
+    githubUrl?: string;
+    metricImpact: string;
+  }[];
+  categorizedSkills: {
+    category: string;
+    skills: string[];
+  }[];
+  experienceTimeline: {
+    period: string;
+    role: string;
+    company: string;
+    achievements: string[];
+  }[];
+  testimonials: {
+    quote: string;
+    author: string;
+    roleCompany: string;
+  }[];
+  contact: {
+    email: string;
+    linkedin: string;
+    github: string;
+    callToAction: string;
+  };
+  seo: {
+    title: string;
+    description: string;
+    keywords: string[];
+    ogTitle: string;
+    ogDescription: string;
+  };
+  standaloneHtml?: string;
 }
 
 export interface UserSession {

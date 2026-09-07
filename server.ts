@@ -4,6 +4,15 @@ import fs from 'fs';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
 import dotenv from 'dotenv';
+import {
+  generateDomainTailoredProjectIdeas,
+  generateTailoredPortfolioProjects,
+  detectCandidateDomain
+} from './server/tailoredProjects';
+import {
+  generateDefaultPortfolioData,
+  generateStandaloneHtml
+} from './server/portfolioService';
 
 dotenv.config();
 
@@ -96,6 +105,76 @@ async function safeGenerateContent(
 }
 
 /**
+ * Intelligent regex and heuristic extractor for resume text
+ * Extracts candidate name, email, phone, location, github, and linkedin directly from raw resume text
+ */
+function extractContactAndDetailsFromText(resumeText: string) {
+  if (!resumeText) return {};
+  const emailMatch = resumeText.match(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,7}\b/i);
+  const email = emailMatch ? emailMatch[0] : '';
+
+  const phoneMatch = resumeText.match(/(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/);
+  const phone = phoneMatch ? phoneMatch[0] : '';
+
+  let linkedin = '';
+  const liFull = resumeText.match(/https?:\/\/(?:www\.)?linkedin\.com\/in\/[a-zA-Z0-9_-]+/i);
+  if (liFull) {
+    linkedin = liFull[0];
+  } else {
+    const liHandle = resumeText.match(/linkedin\.com\/in\/([a-zA-Z0-9_-]+)/i);
+    if (liHandle) linkedin = `https://www.linkedin.com/in/${liHandle[1]}`;
+  }
+
+  let github = '';
+  const ghFull = resumeText.match(/https?:\/\/(?:www\.)?github\.com\/[a-zA-Z0-9_-]+/i);
+  if (ghFull) {
+    github = ghFull[0];
+  } else {
+    const ghHandle = resumeText.match(/github\.com\/([a-zA-Z0-9_-]+)/i);
+    if (ghHandle) github = `https://github.com/${ghHandle[1]}`;
+  }
+
+  let location = '';
+  const locMatch = resumeText.match(/\b([A-Z][a-zA-Z\s.-]+,\s*(?:[A-Z]{2}|USA|United States|India|Canada|UK|United Kingdom|Germany|Singapore|Australia|Remote))\b/);
+  if (locMatch && locMatch[1].length < 40) {
+    location = locMatch[1].trim();
+  }
+
+  let extractedName = '';
+  const lines = resumeText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  for (const line of lines.slice(0, 6)) {
+    const lower = line.toLowerCase();
+    if (
+      lower.includes('resume') ||
+      lower.includes('curriculum') ||
+      lower.includes('vitae') ||
+      lower.includes('contact') ||
+      lower.includes('phone') ||
+      lower.includes('email') ||
+      lower.includes('address') ||
+      lower.includes('summary') ||
+      lower.includes('profile') ||
+      lower.includes('experience') ||
+      lower.includes('education') ||
+      lower.includes('skills') ||
+      lower.includes('http') ||
+      lower.includes('@') ||
+      lower.includes('github') ||
+      lower.includes('linkedin')
+    ) {
+      continue;
+    }
+    const words = line.split(/\s+/);
+    if (words.length >= 2 && words.length <= 4 && /^[A-Za-z\s.'-]+$/.test(line) && line.length >= 4 && line.length <= 40) {
+      extractedName = line;
+      break;
+    }
+  }
+
+  return { email, phone, linkedin, github, location, extractedName };
+}
+
+/**
  * Intelligent Fallback Resume Analysis Generator
  * Ensures high-quality continuous experience if upstream AI experiences severe temporary service disruption.
  * Guarantees at least 10 rich items for all major categories (Projects, Jobs, Courses, Roadmaps, Questions, Bullets, Checklist).
@@ -109,9 +188,10 @@ function createFallbackResumeAnalysis(input: {
   const role = input.targetRole || 'Full Stack Engineer & System Developer';
   const ind = input.industry || 'Technology & Software Systems';
   const exp = input.experienceLevel || 'Mid-Senior Level';
-  const sampleName = 'Professional Candidate';
+  const contactInfo = extractContactAndDetailsFromText(input.resumeText || '');
+  const sampleName = contactInfo.extractedName || 'Candidate';
 
-  return {
+  const resObj: any = {
     overallScore: 84,
     atsScore: 88,
     skillsMatchScore: 82,
@@ -140,7 +220,13 @@ function createFallbackResumeAnalysis(input: {
         'Modular Component Design & Responsive UI/UX Engineering',
         'RESTful API Development & Relational Database Design',
         'Problem Solving, Agile Execution & Cross-Functional Teamwork'
-      ]
+      ],
+      email: contactInfo.email || '',
+      phone: contactInfo.phone || '',
+      location: contactInfo.location || '',
+      linkedin: contactInfo.linkedin || '',
+      github: contactInfo.github || '',
+      summaryBio: `Results-driven ${role} with ${exp} of hands-on technical excellence delivering reliable web platforms and microservices.`
     },
     skillGapAnalysis: {
       missingCriticalSkills: [
@@ -1169,6 +1255,14 @@ function createFallbackResumeAnalysis(input: {
       }
     ]
   };
+
+  resObj.portfolioProjectIdeas = generateDomainTailoredProjectIdeas(
+    input.targetRole || 'Software Professional',
+    input.resumeText ? input.resumeText.split(/[\s,]+/).filter((w: string) => w.length > 3).slice(0, 50) : [],
+    []
+  );
+
+  return resObj;
 }
 
 function ensureMinimumTenItems(resultData: any, targetRole?: string, industry?: string, experienceLevel?: string): any {
@@ -1179,11 +1273,30 @@ function ensureMinimumTenItems(resultData: any, targetRole?: string, industry?: 
     experienceLevel: experienceLevel || 'Mid-Senior Level'
   });
 
-  // 1. Ensure at least 10 portfolioProjectIdeas
+  // Extract detected and missing skills to generate domain-tailored portfolio projects
+  const detectedSkills = [
+    ...(resultData.extractedDetails?.technicalSkills || []),
+    ...(resultData.extractedDetails?.frameworksLibraries || []),
+    ...(resultData.skillGapAnalysis?.matchingSkills || []).map((m: any) => m.skill || ''),
+  ].filter(Boolean);
+
+  const missingSkills = [
+    ...(resultData.skillGapAnalysis?.missingCriticalSkills || []).map((m: any) => m.skill || ''),
+  ].filter(Boolean);
+
+  const domainProjects = generateDomainTailoredProjectIdeas(
+    targetRole || resultData.targetRole || 'Software Professional',
+    detectedSkills,
+    missingSkills
+  );
+
+  // 1. Ensure at least 10 portfolioProjectIdeas specifically tailored to candidate domain
   if (!Array.isArray(resultData.portfolioProjectIdeas) || resultData.portfolioProjectIdeas.length < 10) {
     const existingTitles = new Set((resultData.portfolioProjectIdeas || []).map((p: any) => (p.title || '').toLowerCase()));
-    const missingProjects = (fallback.portfolioProjectIdeas || []).filter((p: any) => !existingTitles.has((p.title || '').toLowerCase()));
-    resultData.portfolioProjectIdeas = [...(resultData.portfolioProjectIdeas || []), ...missingProjects].slice(0, 12);
+    const missingDomainProjects = domainProjects.filter((p: any) => !existingTitles.has((p.title || '').toLowerCase()));
+    const missingFallbackProjects = (fallback.portfolioProjectIdeas || []).filter((p: any) => !existingTitles.has((p.title || '').toLowerCase()));
+    const candidateProjects = [...missingDomainProjects, ...missingFallbackProjects];
+    resultData.portfolioProjectIdeas = [...(resultData.portfolioProjectIdeas || []), ...candidateProjects].slice(0, 10);
   }
 
   // 2. Ensure at least 10 recommendedJobs
@@ -1257,6 +1370,7 @@ function ensureMinimumTenItems(resultData: any, targetRole?: string, industry?: 
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', true);
   const PORT = 3000;
 
   app.use(express.json({ limit: '15mb' }));
@@ -1648,7 +1762,13 @@ ${resumeText ? resumeText : '[See attached file contents]'}`;
               yearsExperience: { type: Type.STRING, description: 'Estimated years of experience' },
               detectedSkills: { type: Type.ARRAY, items: { type: Type.STRING } },
               education: { type: Type.ARRAY, items: { type: Type.STRING } },
-              topStrengths: { type: Type.ARRAY, items: { type: Type.STRING } }
+              topStrengths: { type: Type.ARRAY, items: { type: Type.STRING } },
+              email: { type: Type.STRING, description: 'Candidate email address if found in resume, or empty string' },
+              phone: { type: Type.STRING, description: 'Candidate phone number if found in resume, or empty string' },
+              location: { type: Type.STRING, description: 'Candidate location/city/country if found, or empty string' },
+              linkedin: { type: Type.STRING, description: 'Candidate LinkedIn profile URL if found, or empty string' },
+              github: { type: Type.STRING, description: 'Candidate GitHub profile URL if found, or empty string' },
+              summaryBio: { type: Type.STRING, description: 'Compelling 2-3 sentence bio for user profile & portfolio hero' }
             },
             required: ['candidateName', 'currentRole', 'yearsExperience', 'detectedSkills', 'education', 'topStrengths']
           },
@@ -1696,6 +1816,37 @@ ${resumeText ? resumeText : '[See attached file contents]'}`;
               }
             },
             required: ['missingCriticalSkills', 'matchingSkills', 'learningRoadmap']
+          },
+          portfolioProjectIdeas: {
+            type: Type.ARRAY,
+            description: 'Provide exactly 10 high-impact portfolio projects tailored to candidate target role and skill gaps with step-by-step roadmap, tech stack, documentation, and ready-to-use resume bullet points',
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                title: { type: Type.STRING },
+                difficulty: { type: Type.STRING, description: 'Beginner, Intermediate, or Advanced' },
+                estimatedHours: { type: Type.STRING },
+                targetRoleValue: { type: Type.STRING, description: 'How this project impresses hiring managers for target role' },
+                keySkillsDemonstrated: { type: Type.ARRAY, items: { type: Type.STRING } },
+                techStack: { type: Type.ARRAY, items: { type: Type.STRING } },
+                freeResourcesAndDocs: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      name: { type: Type.STRING },
+                      url: { type: Type.STRING },
+                      platform: { type: Type.STRING }
+                    },
+                    required: ['name', 'url', 'platform']
+                  }
+                },
+                stepByStepRoadmap: { type: Type.ARRAY, items: { type: Type.STRING } },
+                githubStarterTemplateUrl: { type: Type.STRING },
+                resumeBulletPointsToInclude: { type: Type.ARRAY, items: { type: Type.STRING } }
+              },
+              required: ['title', 'difficulty', 'estimatedHours', 'targetRoleValue', 'keySkillsDemonstrated', 'techStack', 'freeResourcesAndDocs', 'stepByStepRoadmap', 'githubStarterTemplateUrl', 'resumeBulletPointsToInclude']
+            }
           },
           careerSuggestions: {
             type: Type.OBJECT,
@@ -1905,37 +2056,6 @@ ${resumeText ? resumeText : '[See attached file contents]'}`;
               },
               required: ['skillName', 'whyNeeded', 'targetLevel', 'stepByStepRoadmap', 'topPlatforms', 'interviewTipsToClear', 'recommendedFreeCourse']
             }
-          },
-          portfolioProjectIdeas: {
-            type: Type.ARRAY,
-            description: 'Provide exactly 10 high-impact portfolio projects tailored to close skill gaps with step-by-step roadmap, tech stack, documentation, and ready-to-use resume bullet points',
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                title: { type: Type.STRING },
-                difficulty: { type: Type.STRING, description: 'Beginner, Intermediate, or Advanced' },
-                estimatedHours: { type: Type.STRING },
-                targetRoleValue: { type: Type.STRING, description: 'How this project impresses hiring managers for target role' },
-                keySkillsDemonstrated: { type: Type.ARRAY, items: { type: Type.STRING } },
-                techStack: { type: Type.ARRAY, items: { type: Type.STRING } },
-                freeResourcesAndDocs: {
-                  type: Type.ARRAY,
-                  items: {
-                    type: Type.OBJECT,
-                    properties: {
-                      name: { type: Type.STRING },
-                      url: { type: Type.STRING },
-                      platform: { type: Type.STRING }
-                    },
-                    required: ['name', 'url', 'platform']
-                  }
-                },
-                stepByStepRoadmap: { type: Type.ARRAY, items: { type: Type.STRING } },
-                githubStarterTemplateUrl: { type: Type.STRING },
-                resumeBulletPointsToInclude: { type: Type.ARRAY, items: { type: Type.STRING } }
-              },
-              required: ['title', 'difficulty', 'estimatedHours', 'targetRoleValue', 'keySkillsDemonstrated', 'techStack', 'freeResourcesAndDocs', 'stepByStepRoadmap', 'githubStarterTemplateUrl', 'resumeBulletPointsToInclude']
-            }
           }
         },
         required: [
@@ -1970,6 +2090,7 @@ ${resumeText ? resumeText : '[See attached file contents]'}`;
             responseMimeType: 'application/json',
             responseSchema: responseSchema,
             temperature: 0.2,
+            maxOutputTokens: 8192,
           },
         });
 
@@ -1996,12 +2117,98 @@ ${resumeText ? resumeText : '[See attached file contents]'}`;
         });
       }
 
+      // Guarantee exactly 10 tailored portfolio project ideas using dedicated AI call if fewer were produced
+      if (resultData && (!Array.isArray(resultData.portfolioProjectIdeas) || resultData.portfolioProjectIdeas.length < 10)) {
+        try {
+          const currentCount = Array.isArray(resultData.portfolioProjectIdeas) ? resultData.portfolioProjectIdeas.length : 0;
+          const needed = 10 - currentCount;
+          const detectedSkills = [
+            ...(resultData.extractedDetails?.technicalSkills || []),
+            ...(resultData.extractedDetails?.frameworksLibraries || []),
+            ...(resultData.skillGapAnalysis?.matchingSkills || []).map((m: any) => m.skill || ''),
+          ].filter(Boolean);
+          const missingSkills = [
+            ...(resultData.skillGapAnalysis?.missingCriticalSkills || []).map((m: any) => m.skill || ''),
+          ].filter(Boolean);
+          const existingTitles = (resultData.portfolioProjectIdeas || []).map((p: any) => p.title);
+
+          const generatedProjects = await generateTailoredPortfolioProjects(ai, {
+            targetRole: targetRole || resultData.targetRole || 'Software Professional',
+            detectedSkills,
+            missingSkills,
+            industry,
+            experienceLevel,
+            existingTitles,
+            neededCount: needed,
+          });
+
+          if (generatedProjects.length > 0) {
+            resultData.portfolioProjectIdeas = [
+              ...(resultData.portfolioProjectIdeas || []),
+              ...generatedProjects,
+            ];
+          }
+        } catch (projErr) {
+          console.warn('Dedicated portfolio project augmentation failed, will use domain catalog:', projErr);
+        }
+      }
+
       // Guarantee minimum 10 items for projects, jobs, courses, skills, roadmaps, questions & checklists
       resultData = ensureMinimumTenItems(resultData, targetRole, industry, experienceLevel);
 
-      // Auto-save to user profile if user is authenticated
+      // Backfill any contact info from raw resume text if AI omitted or generalized them
+      const rawExt = extractContactAndDetailsFromText(resumeText || '');
+      if (resultData.extractedDetails) {
+        const ext = resultData.extractedDetails;
+        if ((!ext.candidateName || ext.candidateName === 'Candidate' || ext.candidateName === 'Professional Candidate') && rawExt.extractedName) {
+          ext.candidateName = rawExt.extractedName;
+        }
+        if (!ext.email && rawExt.email) ext.email = rawExt.email;
+        if (!ext.phone && rawExt.phone) ext.phone = rawExt.phone;
+        if (!ext.location && rawExt.location) ext.location = rawExt.location;
+        if (!ext.linkedin && rawExt.linkedin) ext.linkedin = rawExt.linkedin;
+        if (!ext.github && rawExt.github) ext.github = rawExt.github;
+        if (!ext.summaryBio) {
+          ext.summaryBio = resultData.executiveSummary || `Dynamic ${targetRole || ext.currentRole || 'specialist'} with ${ext.yearsExperience || '3+ years'} driving high-impact technical initiatives.`;
+        }
+      }
+
+      // Auto-update user profile immediately when resume is analyzed
       const user = getUserByToken(req);
       if (user) {
+        const ext = resultData.extractedDetails;
+        if (ext) {
+          if (ext.candidateName && ext.candidateName !== 'Candidate' && ext.candidateName !== 'Professional Candidate') {
+            user.name = ext.candidateName;
+            user.avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=2563eb&color=ffffff&bold=true&size=256`;
+          }
+          if (targetRole || ext.currentRole) {
+            user.targetRole = targetRole || ext.currentRole;
+          }
+          if (ext.yearsExperience) {
+            user.yearsOfExperience = ext.yearsExperience;
+          }
+          if (ext.detectedSkills && Array.isArray(ext.detectedSkills) && ext.detectedSkills.length > 0) {
+            const currentSkills = user.skills || [];
+            user.skills = Array.from(new Set([...currentSkills, ...ext.detectedSkills])).slice(0, 25);
+          }
+          if (ext.summaryBio || resultData.executiveSummary) {
+            user.bio = ext.summaryBio || resultData.executiveSummary;
+          }
+          if (ext.location) {
+            user.preferredLocation = ext.location;
+          }
+          if (ext.linkedin && !user.linkedinUrl) {
+            user.linkedinUrl = ext.linkedin;
+          }
+          if (ext.github && !user.githubUrl) {
+            user.githubUrl = ext.github;
+          }
+          if (ext.phone && !user.phone) {
+            user.phone = ext.phone;
+          }
+        }
+
         const record: SavedAnalysisRecordInternal = {
           id: `analysis_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
           userId: user.id,
@@ -2014,8 +2221,25 @@ ${resumeText ? resumeText : '[See attached file contents]'}`;
         };
         savedAnalysesDb.unshift(record);
         savePersistentStore();
-        logAudit(user.id, user.email, 'ANALYZE_RESUME', `Analyzed and auto-saved resume for role: ${record.targetRole}`, req);
+        logAudit(user.id, user.email, 'ANALYZE_RESUME', `Analyzed resume and auto-synchronized profile & portfolio data for candidate: ${user.name}`, req);
         resultData._savedRecordId = record.id;
+        const { passwordHash: _, ...publicUser } = user;
+        resultData.updatedUser = publicUser;
+      } else {
+        // For guest users, generate a clean suggestedProfile
+        const ext = resultData.extractedDetails;
+        resultData.suggestedProfile = {
+          name: ext?.candidateName || 'Candidate',
+          targetRole: targetRole || ext?.currentRole || 'Software Professional',
+          yearsOfExperience: ext?.yearsExperience || '3+ Years',
+          preferredLocation: ext?.location || 'Remote / Hybrid',
+          skills: ext?.detectedSkills || [],
+          bio: ext?.summaryBio || resultData.executiveSummary || '',
+          email: ext?.email || '',
+          phone: ext?.phone || '',
+          linkedinUrl: ext?.linkedin || '',
+          githubUrl: ext?.github || ''
+        };
       }
 
       res.json(resultData);
@@ -2635,6 +2859,602 @@ Generate:
       console.error('Error generating LinkedIn post:', err);
       res.status(500).json({ error: 'Failed to generate post.' });
     }
+  });
+
+  // AI Portfolio Website Generator API
+  app.post('/api/generate-portfolio', async (req, res) => {
+    if (!checkAndIncrementDailyUsage(req, res)) return;
+    try {
+      const {
+        candidateName,
+        targetRole,
+        experienceLevel,
+        bio,
+        skills,
+        projects,
+        theme = 'modern',
+        tone = 'engineering-innovator',
+        email,
+        linkedin,
+        github,
+        resumeDetails
+      } = req.body;
+
+      const candidate = candidateName || resumeDetails?.candidateName || 'J Siddartha';
+      const role = targetRole || resumeDetails?.currentRole || 'Senior Full-Stack & AI Systems Architect';
+      const exp = experienceLevel || resumeDetails?.yearsExperience || '5+ Years';
+
+      const ai = getGeminiClient();
+
+      const prompt = `You are an elite Tech Portfolio Architect and Executive Brand Strategist.
+Create an exhaustive, high-converting Developer & Tech Portfolio Website data model for candidate "${candidate}".
+Target Role: "${role}"
+Experience: "${exp}"
+Selected Aesthetic Theme: "${theme}"
+Tone: "${tone}"
+Candidate Background Context: ${JSON.stringify(resumeDetails || {})}
+Skills Provided: ${(skills || []).join(', ')}
+Key Projects Context: ${JSON.stringify(projects || [])}
+Custom Bio Prompt: "${bio || ''}"
+
+Return a comprehensive JSON portfolio structure with:
+1. "hero": name, title, tagline, availabilityBadge, summaryBio (2 engaging sentences).
+2. "about":
+   - "story": 2-3 paragraph first-person engineering story.
+   - "stats": 4 quantifiable metric items with { label, value, detail }.
+   - "corePhilosophies": 3 core engineering principles or work values.
+3. "featuredProjects": EXACTLY 4 production-grade projects with { title, subtitle, description, architectureHighlights (3 items), techStack (5-7 tags), liveDemoUrl, githubUrl, metricImpact }.
+4. "categorizedSkills": 4 categories (e.g. Core Languages, Frontend, Backend & Cloud, DevOps/AI) with 6-8 skills each.
+5. "experienceTimeline": 2-3 chronological career roles with { period, role, company, achievements (3 items) }.
+6. "testimonials": 2 peer or executive recommendation quotes with { quote, author, roleCompany }.
+7. "contact": email, linkedin, github, callToAction message.
+8. "seo": title, description, keywords array, ogTitle, ogDescription.`;
+
+      const schema = {
+        type: Type.OBJECT,
+        properties: {
+          hero: {
+            type: Type.OBJECT,
+            properties: {
+              name: { type: Type.STRING },
+              title: { type: Type.STRING },
+              tagline: { type: Type.STRING },
+              availabilityBadge: { type: Type.STRING },
+              summaryBio: { type: Type.STRING }
+            },
+            required: ['name', 'title', 'tagline', 'availabilityBadge', 'summaryBio']
+          },
+          about: {
+            type: Type.OBJECT,
+            properties: {
+              story: { type: Type.STRING },
+              stats: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    label: { type: Type.STRING },
+                    value: { type: Type.STRING },
+                    detail: { type: Type.STRING }
+                  },
+                  required: ['label', 'value', 'detail']
+                }
+              },
+              corePhilosophies: { type: Type.ARRAY, items: { type: Type.STRING } }
+            },
+            required: ['story', 'stats', 'corePhilosophies']
+          },
+          featuredProjects: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                title: { type: Type.STRING },
+                subtitle: { type: Type.STRING },
+                description: { type: Type.STRING },
+                architectureHighlights: { type: Type.ARRAY, items: { type: Type.STRING } },
+                techStack: { type: Type.ARRAY, items: { type: Type.STRING } },
+                liveDemoUrl: { type: Type.STRING },
+                githubUrl: { type: Type.STRING },
+                metricImpact: { type: Type.STRING }
+              },
+              required: ['title', 'subtitle', 'description', 'architectureHighlights', 'techStack', 'metricImpact']
+            }
+          },
+          categorizedSkills: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                category: { type: Type.STRING },
+                skills: { type: Type.ARRAY, items: { type: Type.STRING } }
+              },
+              required: ['category', 'skills']
+            }
+          },
+          experienceTimeline: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                period: { type: Type.STRING },
+                role: { type: Type.STRING },
+                company: { type: Type.STRING },
+                achievements: { type: Type.ARRAY, items: { type: Type.STRING } }
+              },
+              required: ['period', 'role', 'company', 'achievements']
+            }
+          },
+          testimonials: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                quote: { type: Type.STRING },
+                author: { type: Type.STRING },
+                roleCompany: { type: Type.STRING }
+              },
+              required: ['quote', 'author', 'roleCompany']
+            }
+          },
+          contact: {
+            type: Type.OBJECT,
+            properties: {
+              email: { type: Type.STRING },
+              linkedin: { type: Type.STRING },
+              github: { type: Type.STRING },
+              callToAction: { type: Type.STRING }
+            },
+            required: ['email', 'linkedin', 'github', 'callToAction']
+          },
+          seo: {
+            type: Type.OBJECT,
+            properties: {
+              title: { type: Type.STRING },
+              description: { type: Type.STRING },
+              keywords: { type: Type.ARRAY, items: { type: Type.STRING } },
+              ogTitle: { type: Type.STRING },
+              ogDescription: { type: Type.STRING }
+            },
+            required: ['title', 'description', 'keywords', 'ogTitle', 'ogDescription']
+          }
+        },
+        required: ['hero', 'about', 'featuredProjects', 'categorizedSkills', 'experienceTimeline', 'testimonials', 'contact', 'seo']
+      };
+
+      let portfolioResult: any = null;
+
+      try {
+        const response = await safeGenerateContent(ai, {
+          model: 'gemini-3.1-flash-lite',
+          contents: prompt,
+          config: {
+            responseMimeType: 'application/json',
+            responseSchema: schema,
+            temperature: 0.4,
+          }
+        });
+
+        const parsed = JSON.parse(response?.text || '{}');
+        if (parsed?.hero && parsed?.featuredProjects?.length > 0) {
+          portfolioResult = parsed;
+        }
+      } catch (aiErr: any) {
+        console.warn('AI portfolio generation fallback triggered:', aiErr?.message || aiErr);
+      }
+
+      if (!portfolioResult) {
+        portfolioResult = generateDefaultPortfolioData({
+          candidateName: candidate,
+          targetRole: role,
+          experienceLevel: exp,
+          bio,
+          skills,
+          projects,
+          theme,
+          tone,
+          email,
+          linkedin,
+          github,
+          resumeDetails
+        });
+      }
+
+      // Ensure contact info from client is maintained if provided
+      if (email) portfolioResult.contact.email = email;
+      if (linkedin) portfolioResult.contact.linkedin = linkedin;
+      if (github) portfolioResult.contact.github = github;
+
+      // Compile standalone, deployable single-page HTML file
+      portfolioResult.standaloneHtml = generateStandaloneHtml(portfolioResult, theme);
+
+      res.json(portfolioResult);
+    } catch (err: any) {
+      console.error('Error in /api/generate-portfolio:', err);
+      // Even on general error, send back reliable default portfolio
+      const fallback: any = generateDefaultPortfolioData(req.body || {});
+      fallback.standaloneHtml = generateStandaloneHtml(fallback, req.body?.theme || 'modern');
+      res.json(fallback);
+    }
+  });
+
+  // =========================================================================
+  // AI PORTFOLIO DEPLOYMENT & PUBLIC SHARING ENGINE
+  // =========================================================================
+  interface DeployedPortfolioRecord {
+    id: string;
+    slug: string;
+    candidateName: string;
+    targetRole: string;
+    theme: string;
+    html: string;
+    data: any;
+    createdAt: string;
+    updatedAt: string;
+    viewCount: number;
+    userEmail?: string;
+  }
+
+  const deployedPortfolios = new Map<string, DeployedPortfolioRecord>();
+  const PORTFOLIOS_DATA_PATH = path.join(process.cwd(), 'data', 'deployed_portfolios.json');
+
+  function loadDeployedPortfolios() {
+    try {
+      const dataDir = path.join(process.cwd(), 'data');
+      if (!fs.existsSync(dataDir)) {
+        fs.mkdirSync(dataDir, { recursive: true });
+      }
+      if (fs.existsSync(PORTFOLIOS_DATA_PATH)) {
+        const content = fs.readFileSync(PORTFOLIOS_DATA_PATH, 'utf-8');
+        const list: DeployedPortfolioRecord[] = JSON.parse(content);
+        for (const item of list) {
+          if (item && item.slug) {
+            deployedPortfolios.set(item.slug.toLowerCase(), item);
+            if (item.id) {
+              deployedPortfolios.set(item.id.toLowerCase(), item);
+            }
+          }
+        }
+        console.log(`Loaded ${list.length} deployed portfolios from persistent storage.`);
+      }
+    } catch (err) {
+      console.warn('Could not load deployed portfolios from disk:', err);
+    }
+  }
+
+  function persistDeployedPortfolios() {
+    try {
+      const dataDir = path.join(process.cwd(), 'data');
+      if (!fs.existsSync(dataDir)) {
+        fs.mkdirSync(dataDir, { recursive: true });
+      }
+      const uniqueMap = new Map<string, DeployedPortfolioRecord>();
+      for (const record of deployedPortfolios.values()) {
+        uniqueMap.set(record.slug, record);
+      }
+      fs.writeFileSync(PORTFOLIOS_DATA_PATH, JSON.stringify(Array.from(uniqueMap.values()), null, 2), 'utf-8');
+    } catch (err) {
+      console.warn('Could not persist deployed portfolios to disk:', err);
+    }
+  }
+
+  loadDeployedPortfolios();
+
+  // Portfolio Limitations & Fair-Use Rules
+  const RESERVED_PORTFOLIO_SLUGS = new Set([
+    'api', 'admin', 'login', 'signup', 'auth', 'profile', 'p', 'portfolio', 'system',
+    'health', 'static', 'assets', 'dist', 'null', 'undefined', 'reviews', 'voice-interview',
+    'about', 'founder', 'legal', 'terms', 'privacy', 'help', 'docs', 'dashboard', 'settings'
+  ]);
+  const MAX_PORTFOLIO_DEPLOYS_PER_HOUR = 20;
+  const MAX_PORTFOLIO_PAYLOAD_BYTES = 1.5 * 1024 * 1024; // 1.5MB
+  const portfolioDeployRateLimiter = new Map<string, { count: number; resetAt: number }>();
+
+  function generatePortfolioSlug(candidateName: string, customSlug?: string): string {
+    const clean = (str: string) =>
+      str
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .substring(0, 48);
+
+    if (customSlug) {
+      let cleaned = clean(customSlug);
+      if (RESERVED_PORTFOLIO_SLUGS.has(cleaned)) {
+        cleaned = `${cleaned}-portfolio`;
+      }
+      if (cleaned.length >= 3) return cleaned;
+    }
+
+    let base = clean(candidateName || 'portfolio');
+    if (!base || base.length < 3) base = 'portfolio';
+    if (RESERVED_PORTFOLIO_SLUGS.has(base)) base = `${base}-site`;
+    return base;
+  }
+
+  // Get portfolio system limits and operational rules
+  app.get('/api/portfolio-limits', (_req, res) => {
+    res.json({
+      success: true,
+      limits: {
+        maxDeploysPerHour: MAX_PORTFOLIO_DEPLOYS_PER_HOUR,
+        maxPayloadMb: 1.5,
+        minSlugLength: 3,
+        maxSlugLength: 48,
+        slugRegex: '^[a-z0-9-]+$',
+        reservedKeywords: Array.from(RESERVED_PORTFOLIO_SLUGS),
+        storage: 'Persistent JSON database + Cloud Run distribution',
+        ssl: 'Automatic HTTPS TLS 1.3',
+        exportFreedom: 'Full standalone index.html download supported'
+      }
+    });
+  });
+
+  // Deploy / Publish Portfolio Endpoint
+  app.post('/api/deploy-portfolio', (req, res) => {
+    try {
+      // 1. Fair-use Rate Limiting
+      const clientIp = req.ip || req.get('x-forwarded-for') || 'default-client';
+      const now = Date.now();
+      const rateRecord = portfolioDeployRateLimiter.get(String(clientIp));
+      if (rateRecord && now < rateRecord.resetAt) {
+        if (rateRecord.count >= MAX_PORTFOLIO_DEPLOYS_PER_HOUR) {
+          const remainingMinutes = Math.ceil((rateRecord.resetAt - now) / 60000);
+          return res.status(429).json({
+            error: `Deployment quota reached (${MAX_PORTFOLIO_DEPLOYS_PER_HOUR} deploys/hour limit). Please wait ${remainingMinutes} minute(s) before publishing updates.`
+          });
+        }
+        rateRecord.count += 1;
+      } else {
+        portfolioDeployRateLimiter.set(String(clientIp), { count: 1, resetAt: now + 3600000 });
+      }
+
+      // 2. Payload size limitation check
+      const approxSize = JSON.stringify(req.body).length;
+      if (approxSize > MAX_PORTFOLIO_PAYLOAD_BYTES) {
+        return res.status(413).json({
+          error: 'Portfolio payload exceeds the 1.5MB fair-use quota. Please reduce image sizes or excessive text.'
+        });
+      }
+
+      const {
+        portfolioData,
+        html,
+        customSlug,
+        candidateName,
+        targetRole,
+        theme = 'modern',
+        userEmail,
+        origin: clientOrigin
+      } = req.body;
+
+      if (!portfolioData && !html) {
+        return res.status(400).json({ error: 'Portfolio data or HTML is required to deploy.' });
+      }
+
+      const name = candidateName || portfolioData?.hero?.name || 'Candidate';
+      const role = targetRole || portfolioData?.hero?.title || 'Software Professional';
+      const selectedTheme = theme || portfolioData?.theme || 'modern';
+
+      // 3. Slug sanitization & validation
+      let slug = generatePortfolioSlug(name, customSlug);
+      if (slug.length < 3) {
+        return res.status(400).json({ error: 'Handle / custom slug must be at least 3 characters long.' });
+      }
+
+      const existing = deployedPortfolios.get(slug.toLowerCase());
+      // Ownership protection: if another user owns this slug, assign unique suffix
+      if (existing && existing.userEmail && userEmail && existing.userEmail.toLowerCase() !== userEmail.toLowerCase()) {
+        slug = `${slug}-${Math.random().toString(36).substring(2, 6)}`;
+      }
+
+      // Always compile rich, complete standalone HTML to guarantee no undefined stubs
+      const finalHtml = (html && html.length > 2000 && !html.includes('>undefined<'))
+        ? html
+        : generateStandaloneHtml(
+            portfolioData || generateDefaultPortfolioData({ candidateName: name, targetRole: role, theme: selectedTheme }),
+            selectedTheme
+          );
+
+      const id = existing?.id || ('port_' + Math.random().toString(36).substring(2, 9));
+      const nowIso = new Date().toISOString();
+
+      const record: DeployedPortfolioRecord = {
+        id,
+        slug,
+        candidateName: name,
+        targetRole: role,
+        theme: selectedTheme,
+        html: finalHtml,
+        data: portfolioData,
+        createdAt: existing?.createdAt || nowIso,
+        updatedAt: nowIso,
+        viewCount: existing?.viewCount || 0,
+        userEmail: userEmail || existing?.userEmail
+      };
+
+      deployedPortfolios.set(slug.toLowerCase(), record);
+      deployedPortfolios.set(id.toLowerCase(), record);
+      persistDeployedPortfolios();
+
+      // 4. Reliable Public Host & Protocol Derivation
+      let baseOrigin = '';
+      if (clientOrigin && typeof clientOrigin === 'string' && clientOrigin.startsWith('http') && !clientOrigin.includes('localhost:3000')) {
+        baseOrigin = clientOrigin.replace(/\/+$/, '');
+      } else if (req.headers.referer) {
+        try {
+          const refUrl = new URL(req.headers.referer);
+          if (refUrl.origin && !refUrl.origin.includes('localhost:3000')) {
+            baseOrigin = refUrl.origin;
+          }
+        } catch (e) {}
+      }
+
+      if (!baseOrigin) {
+        const forwardedHost = req.get('x-forwarded-host');
+        const standardHost = req.get('host') || 'localhost:3000';
+        const host = forwardedHost || standardHost;
+        const forwardedProto = req.get('x-forwarded-proto');
+        const protocol = forwardedProto ? forwardedProto.split(',')[0].trim() : (req.protocol === 'https' || host.includes('run.app') ? 'https' : req.protocol);
+        baseOrigin = `${protocol}://${host}`;
+      }
+
+      const pathUrl = `/p/${slug}`;
+      const fullUrl = `${baseOrigin}${pathUrl}`;
+
+      res.json({
+        success: true,
+        id,
+        slug,
+        url: pathUrl,
+        fullUrl,
+        viewCount: record.viewCount,
+        createdAt: record.createdAt,
+        updatedAt: record.updatedAt,
+        message: 'Portfolio successfully deployed and live online!'
+      });
+    } catch (err: any) {
+      console.error('Error deploying portfolio:', err);
+      res.status(500).json({ error: 'Failed to deploy portfolio website.' });
+    }
+  });
+
+  // Get status and analytics for a deployed portfolio
+  app.get('/api/portfolio-status/:slug', (req, res) => {
+    const slug = (req.params.slug || '').toLowerCase().trim();
+    let record = deployedPortfolios.get(slug);
+    if (!record) {
+      for (const item of deployedPortfolios.values()) {
+        if (item.slug.toLowerCase() === slug || item.id.toLowerCase() === slug) {
+          record = item;
+          break;
+        }
+      }
+    }
+    if (!record) {
+      return res.status(404).json({ error: 'Deployed portfolio not found.' });
+    }
+
+    const host = req.get('x-forwarded-host') || req.get('host') || 'localhost:3000';
+    const protocol = req.get('x-forwarded-proto') || (req.protocol === 'https' || host.includes('run.app') ? 'https' : req.protocol);
+    const pathUrl = `/p/${record.slug}`;
+    const fullUrl = `${protocol}://${host}${pathUrl}`;
+
+    res.json({
+      success: true,
+      id: record.id,
+      slug: record.slug,
+      candidateName: record.candidateName,
+      targetRole: record.targetRole,
+      theme: record.theme,
+      viewCount: record.viewCount,
+      createdAt: record.createdAt,
+      updatedAt: record.updatedAt,
+      url: pathUrl,
+      fullUrl
+    });
+  });
+
+  // Get list of recent deployed portfolios
+  app.get('/api/deployed-portfolios', (_req, res) => {
+    const list = Array.from(new Set(deployedPortfolios.values())).map(r => ({
+      id: r.id,
+      slug: r.slug,
+      candidateName: r.candidateName,
+      targetRole: r.targetRole,
+      theme: r.theme,
+      viewCount: r.viewCount,
+      createdAt: r.createdAt,
+      updatedAt: r.updatedAt,
+      url: `/p/${r.slug}`
+    }));
+    res.json({ success: true, portfolios: list.slice(-20).reverse() });
+  });
+
+  // SERVE LIVE PUBLIC PORTFOLIO VIA URL (/p/:slug and /portfolio/:slug)
+  app.get(['/p/:slug', '/portfolio/:slug'], (req, res) => {
+    const rawSlug = (req.params.slug || '').toLowerCase().trim().replace(/\/+$/, '');
+    let record = deployedPortfolios.get(rawSlug);
+
+    if (!record) {
+      for (const item of deployedPortfolios.values()) {
+        if (item.slug.toLowerCase() === rawSlug || item.id.toLowerCase() === rawSlug) {
+          record = item;
+          break;
+        }
+      }
+    }
+
+    if (record) {
+      record.viewCount += 1;
+      
+      // Auto-heal: If HTML is too brief or contains raw undefined artifacts, regenerate complete HTML
+      if (!record.html || record.html.length < 1500 || record.html.includes('>undefined<')) {
+        record.html = generateStandaloneHtml(
+          record.data || generateDefaultPortfolioData({ candidateName: record.candidateName, targetRole: record.targetRole, theme: (record.theme as any) || 'modern' }),
+          record.theme || 'modern'
+        );
+      }
+
+      persistDeployedPortfolios();
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=60');
+      return res.send(record.html);
+    }
+
+    // Dynamic generation if slug contains candidate name words
+    const formattedName = rawSlug
+      .split('-')
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(' ');
+
+    if (formattedName.length >= 3 && !rawSlug.includes('.')) {
+      const generatedData = generateDefaultPortfolioData({
+        candidateName: formattedName,
+        targetRole: 'Software Engineer & Systems Architect',
+      });
+      const generatedHtml = generateStandaloneHtml(generatedData, 'modern');
+      
+      const newRecord: DeployedPortfolioRecord = {
+        id: 'auto_' + Math.random().toString(36).substring(2, 9),
+        slug: rawSlug,
+        candidateName: formattedName,
+        targetRole: 'Software Engineer & Systems Architect',
+        theme: 'modern',
+        html: generatedHtml,
+        data: generatedData,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        viewCount: 1
+      };
+      deployedPortfolios.set(rawSlug, newRecord);
+      persistDeployedPortfolios();
+
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.send(generatedHtml);
+    }
+
+    res.status(404).send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Portfolio Not Found - CAREER PLUS+</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-6 text-center font-sans">
+  <div class="max-w-md space-y-4">
+    <div class="w-16 h-16 bg-blue-600/20 text-blue-400 rounded-3xl mx-auto flex items-center justify-center text-2xl font-black">404</div>
+    <h1 class="text-2xl font-black">Portfolio Not Found</h1>
+    <p class="text-slate-400 text-sm">The portfolio at <code class="bg-slate-800 px-2 py-1 rounded text-cyan-300">/p/${rawSlug}</code> has not been deployed yet.</p>
+    <div class="pt-4">
+      <a href="/#portfolio" class="px-6 py-3 bg-blue-600 hover:bg-blue-500 rounded-xl font-bold text-sm text-white inline-block shadow-lg">
+        Create & Deploy Your AI Portfolio
+      </a>
+    </div>
+  </div>
+</body>
+</html>`);
   });
 
   // Career Coach Chat API - Global Multi-Domain Executive Career & Interview Coach
@@ -3552,7 +4372,7 @@ Always answer ANY career, job market, resume, portfolio, technical concept, lead
       return;
     }
 
-    const { name, targetRole, yearsOfExperience, preferredLocation, preferredSalary, skills, bio, avatarUrl } = req.body;
+    const { name, targetRole, yearsOfExperience, preferredLocation, preferredSalary, skills, bio, avatarUrl, linkedinUrl, githubUrl, phone } = req.body;
     if (name) user.name = name;
     if (targetRole) user.targetRole = targetRole;
     if (yearsOfExperience !== undefined) user.yearsOfExperience = yearsOfExperience;
@@ -3561,6 +4381,9 @@ Always answer ANY career, job market, resume, portfolio, technical concept, lead
     if (skills) user.skills = skills;
     if (bio !== undefined) user.bio = bio;
     if (avatarUrl) user.avatarUrl = avatarUrl;
+    if (linkedinUrl !== undefined) user.linkedinUrl = linkedinUrl;
+    if (githubUrl !== undefined) user.githubUrl = githubUrl;
+    if (phone !== undefined) user.phone = phone;
 
     logAudit(user.id, user.email, 'UPDATE_PROFILE', `Updated profile settings (Target Role: ${user.targetRole})`, req);
     savePersistentStore();

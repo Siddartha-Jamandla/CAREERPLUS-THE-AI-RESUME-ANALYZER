@@ -22,7 +22,7 @@
       "avatarUrl": "https://ui-avatars.com/api/?name=Siddartha+Jamandla&background=2563eb&color=ffffff&bold=true&size=256",
       "isAdmin": true,
       "createdAt": "2026-07-31T11:03:59.213Z",
-      "lastLoginAt": "2026-08-30T11:15:46.155Z",
+      "lastLoginAt": "2026-09-02T16:38:17.887Z",
       "status": "active"
     },
     {
@@ -36,10 +36,41 @@
       "createdAt": "2026-08-30T11:09:16.581Z",
       "lastLoginAt": "2026-08-30T11:09:16.581Z",
       "status": "active",
-      "usageCount": 1
+      "usageCount": 0
+    },
+    {
+      "id": "usr_1788367041933_956",
+      "name": "QA Professional",
+      "email": "qa.tester@example.com",
+      "passwordHash": "Password123!",
+      "targetRole": "Software Engineer",
+      "avatarUrl": "https://ui-avatars.com/api/?name=QA%20Professional&background=2563eb&color=ffffff&bold=true&size=256",
+      "isAdmin": false,
+      "createdAt": "2026-09-02T16:37:21.933Z",
+      "lastLoginAt": "2026-09-02T16:37:21.933Z",
+      "status": "active"
     }
   ],
   "savedAnalysesDb": [
+    {
+      "id": "analysis_1788367058966_993",
+      "userId": "usr_1788367041933_956",
+      "targetRole": "Senior Full Stack Architect",
+      "overallScore": 92,
+      "atsScore": 90,
+      "skillsMatchScore": 94,
+      "createdAt": "2026-09-02T16:37:38.966Z",
+      "analysis": {
+        "overallScore": 92,
+        "atsScore": 90,
+        "skillsMatchScore": 94,
+        "extractedDetails": {
+          "candidateName": "QA Professional",
+          "currentRole": "Software Engineer",
+          "yearsExperience": 6
+        }
+      }
+    },
     {
       "id": "analysis_1788088220346_451",
       "userId": "usr_1788088156581_419",
@@ -3783,7 +3814,24 @@
       }
     }
   ],
-  "userCareerData": {},
+  "userCareerData": {
+    "usr_1788088156581_419": {
+      "userId": "usr_1788088156581_419",
+      "projectStatuses": {
+        "Real-Time AI Agent & LLM RAG Intelligence Platform": {
+          "status": "In Progress",
+          "notes": "",
+          "updatedAt": "2026-09-02T16:36:55.863Z"
+        }
+      },
+      "customProjects": [],
+      "jobStatuses": {},
+      "customJobs": [],
+      "courseStatuses": {},
+      "questionStatuses": {},
+      "updatedAt": "2026-09-02T16:36:56.568Z"
+    }
+  },
   "sessions": [
     [
       "token_usr_1788088156581_419_1788088156581_l9cz91k",
@@ -3791,6 +3839,14 @@
     ],
     [
       "token_usr_admin_001_1788088546157_b76e9y3",
+      "usr_admin_001"
+    ],
+    [
+      "token_usr_1788367041933_956_1788367041935_y609pf3",
+      "usr_1788367041933_956"
+    ],
+    [
+      "token_usr_admin_001_1788367097889_jyswgte",
       "usr_admin_001"
     ]
   ],
@@ -3971,12 +4027,61 @@
       "screenResolution": "360x825",
       "referrer": "https://aistudio.google.com/",
       "initialVisitAt": "2026-08-30T11:06:33.140Z",
-      "lastActiveAt": "2026-08-30T11:15:03.405Z",
-      "totalDurationSeconds": 504,
-      "pageViewsCount": 11,
-      "currentTab": "jobs",
+      "lastActiveAt": "2026-09-02T16:37:57.188Z",
+      "totalDurationSeconds": 892,
+      "pageViewsCount": 18,
+      "currentTab": "hackathon",
       "isBlocked": false,
       "events": [
+        {
+          "id": "ev_1788367048467_694",
+          "timestamp": "2026-09-02T16:37:28.467Z",
+          "tab": "skill-challenges",
+          "action": "SWITCH_TAB",
+          "details": "User switched to tab: skill-challenges"
+        },
+        {
+          "id": "ev_1788366973087_26",
+          "timestamp": "2026-09-02T16:36:13.087Z",
+          "tab": "profile",
+          "action": "SWITCH_TAB",
+          "details": "User switched to tab: profile"
+        },
+        {
+          "id": "ev_1788366964207_696",
+          "timestamp": "2026-09-02T16:36:04.207Z",
+          "tab": "input",
+          "action": "SWITCH_TAB",
+          "details": "User switched to tab: input"
+        },
+        {
+          "id": "ev_1788366807501_782",
+          "timestamp": "2026-09-02T16:33:27.501Z",
+          "tab": "hackathon",
+          "action": "SWITCH_TAB",
+          "details": "User switched to tab: hackathon"
+        },
+        {
+          "id": "ev_1788366807489_478",
+          "timestamp": "2026-09-02T16:33:27.489Z",
+          "tab": "hackathon",
+          "action": "SWITCH_TAB",
+          "details": "User switched to tab: hackathon"
+        },
+        {
+          "id": "ev_1788366807485_729",
+          "timestamp": "2026-09-02T16:33:27.485Z",
+          "tab": "hackathon",
+          "action": "INITIAL_SESSION_START",
+          "details": "Candidate landed on platform"
+        },
+        {
+          "id": "ev_1788366807436_765",
+          "timestamp": "2026-09-02T16:33:27.436Z",
+          "tab": "hackathon",
+          "action": "INITIAL_SESSION_START",
+          "details": "Candidate landed on platform"
+        },
         {
           "id": "ev_1788088236168_89",
           "timestamp": "2026-08-30T11:10:36.168Z",
@@ -4058,5 +4163,5 @@
     }
   ],
   "blockedVisitors": [],
-  "updatedAt": "2026-08-30T11:15:46.157Z"
+  "updatedAt": "2026-09-02T16:38:17.889Z"
 }

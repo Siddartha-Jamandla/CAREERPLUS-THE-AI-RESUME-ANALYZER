@@ -619,9 +619,18 @@ export default function App() {
             returnTo={navHistory.length > 0 ? navHistory[navHistory.length - 1] : returnToTab}
           />
         ) : activeTab === 'voice-interview' ? (
-          <VoiceVideoInterviewer analysisData={analysisResult} targetRole={targetRoleName} />
+          <VoiceVideoInterviewer
+            analysisData={analysisResult}
+            targetRole={targetRoleName}
+            currentUser={currentUser}
+          />
         ) : activeTab === 'portfolio' ? (
-          <PortfolioGenerator analysisData={analysisResult} />
+          <PortfolioGenerator
+            analysisData={analysisResult}
+            currentUser={currentUser}
+            targetRole={targetRoleName}
+            onNavigateBack={handleNavigateBack}
+          />
         ) : activeTab === 'extension' ? (
           <JobTrackerExtension />
         ) : activeTab === 'skill-challenges' ? (
@@ -677,7 +686,12 @@ export default function App() {
             )}
 
             {activeTab === 'linkedin' && (
-              <LinkedInOptimizer analysis={analysisResult} targetRole={targetRoleName} />
+              <LinkedInOptimizer
+                analysis={analysisResult}
+                targetRole={targetRoleName}
+                currentUser={currentUser}
+                onNavigateBack={handleNavigateBack}
+              />
             )}
 
             {activeTab === 'tracker' && (

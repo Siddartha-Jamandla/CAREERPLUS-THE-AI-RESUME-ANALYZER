@@ -24,11 +24,12 @@ import {
   ChevronRight,
   BarChart2
 } from 'lucide-react';
-import { ResumeAnalysisResult } from '../types';
+import { ResumeAnalysisResult, UserProfile } from '../types';
 
 interface VoiceVideoInterviewerProps {
   analysisData?: ResumeAnalysisResult | null;
   targetRole?: string;
+  currentUser?: UserProfile | null;
 }
 
 const INTERVIEW_QUESTIONS = [
@@ -64,8 +65,11 @@ const INTERVIEW_QUESTIONS = [
 
 export const VoiceVideoInterviewer: React.FC<VoiceVideoInterviewerProps> = ({
   analysisData,
-  targetRole = 'Senior Specialist'
+  targetRole = 'Senior Specialist',
+  currentUser
 }) => {
+  const candidateName = currentUser?.name || analysisData?.extractedDetails?.candidateName || 'Candidate';
+  const resolvedRole = currentUser?.targetRole || targetRole;
   const [cameraActive, setCameraActive] = useState(false);
   const [micActive, setMicActive] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -89,6 +93,7 @@ export const VoiceVideoInterviewer: React.FC<VoiceVideoInterviewerProps> = ({
 
   const [evaluationReport, setEvaluationReport] = useState<any | null>(null);
   const [isEvaluating, setIsEvaluating] = useState(false);
+  const [cameraNotice, setCameraNotice] = useState<string | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
@@ -99,6 +104,7 @@ export const VoiceVideoInterviewer: React.FC<VoiceVideoInterviewerProps> = ({
 
   // Start / stop camera
   const toggleCamera = async () => {
+    setCameraNotice(null);
     if (cameraActive) {
       if (mediaStreamRef.current) {
         mediaStreamRef.current.getTracks().forEach(track => track.stop());
@@ -118,7 +124,7 @@ export const VoiceVideoInterviewer: React.FC<VoiceVideoInterviewerProps> = ({
         setCameraActive(true);
       } catch (err) {
         console.warn('Webcam permission denied or unavailable:', err);
-        alert('Webcam preview not available. Using simulated AI interviewer avatar mode.');
+        setCameraNotice('Webcam preview is unavailable or permission was declined. Continuing in simulated AI avatar mode.');
       }
     }
   };
@@ -326,6 +332,21 @@ export const VoiceVideoInterviewer: React.FC<VoiceVideoInterviewerProps> = ({
         {/* LEFT COLUMN: LIVE VIDEO & MIC STAGE */}
         <div className="lg:col-span-7 space-y-6">
           
+          {cameraNotice && (
+            <div className="bg-amber-500/15 border border-amber-500/30 rounded-2xl p-3.5 flex items-start justify-between gap-3 text-amber-800 dark:text-amber-300 text-xs">
+              <div className="flex items-start space-x-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" />
+                <span>{cameraNotice}</span>
+              </div>
+              <button
+                onClick={() => setCameraNotice(null)}
+                className="text-amber-500 hover:text-amber-700 dark:hover:text-amber-200 font-black cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+          )}
+
           {/* CAMERA & AVATAR BOX */}
           <div className="bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-800 relative group aspect-video flex flex-col items-center justify-center">
             

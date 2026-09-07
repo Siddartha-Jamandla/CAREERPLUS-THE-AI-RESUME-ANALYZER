@@ -29,6 +29,7 @@ import {
   Flame
 } from 'lucide-react';
 import { SAMPLE_RESUMES } from '../data/sampleResumes';
+import { INDUSTRY_CATEGORIES, ALL_INDUSTRY_SECTORS } from '../data/industrySectors';
 import { ResumeAnalysisInput, SampleResume } from '../types';
 import { fileToBase64 } from '../utils/helpers';
 import { CareerPlusLogo } from './CareerPlusLogo';
@@ -75,6 +76,10 @@ export const ResumeInputSection: React.FC<ResumeInputSectionProps> = ({
   });
   const [industry, setIndustry] = useState(() => {
     return initialInput?.industry || saved?.industry || 'Software & Cloud Engineering';
+  });
+  const [isCustomIndustry, setIsCustomIndustry] = useState<boolean>(() => {
+    const ind = initialInput?.industry || saved?.industry;
+    return Boolean(ind && !ALL_INDUSTRY_SECTORS.includes(ind));
   });
   const [analysisEngineMode, setAnalysisEngineMode] = useState<'turbo' | 'deep'>('turbo');
   const [selectedSampleId, setSelectedSampleId] = useState<string | null>(null);
@@ -557,24 +562,58 @@ export const ResumeInputSection: React.FC<ResumeInputSectionProps> = ({
             </div>
 
             <div className="space-y-1">
-              <label className="font-extrabold text-slate-700 dark:text-slate-300 uppercase text-[10px] flex items-center space-x-1">
-                <Building2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                <span>Industry Sector</span>
+              <label className="font-extrabold text-slate-700 dark:text-slate-300 uppercase text-[10px] flex items-center justify-between">
+                <span className="flex items-center space-x-1">
+                  <Building2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                  <span>Industry Sector</span>
+                </span>
+                <span className="text-[10px] font-semibold text-blue-600 dark:text-blue-400">
+                  {ALL_INDUSTRY_SECTORS.length}+ Market Sectors
+                </span>
               </label>
               <select
-                value={industry}
-                onChange={(e) => setIndustry(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-2 focus:ring-blue-600 font-medium text-slate-900 dark:text-white outline-none"
+                value={isCustomIndustry ? 'CUSTOM' : (ALL_INDUSTRY_SECTORS.includes(industry) ? industry : (industry ? 'CUSTOM' : 'Software & Cloud Engineering'))}
+                onChange={(e) => {
+                  if (e.target.value === 'CUSTOM') {
+                    setIsCustomIndustry(true);
+                  } else {
+                    setIsCustomIndustry(false);
+                    setIndustry(e.target.value);
+                  }
+                }}
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 focus:ring-2 focus:ring-blue-600 font-medium text-slate-900 dark:text-white outline-none text-xs"
               >
-                <option value="Software & Cloud Engineering">Software & Cloud Engineering</option>
-                <option value="AI & Machine Learning">AI & Machine Learning</option>
-                <option value="Product Management">Product Management</option>
-                <option value="Data & Business Analytics">Data & Business Analytics</option>
-                <option value="Marketing & Growth">Marketing & Growth</option>
-                <option value="Finance & Banking">Finance & Banking</option>
-                <option value="Cybersecurity">Cybersecurity</option>
-                <option value="Healthcare & Tech">Healthcare & Biotech</option>
+                {INDUSTRY_CATEGORIES.map((cat) => (
+                  <optgroup key={cat.category} label={cat.category} className="font-bold text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-slate-800">
+                    {cat.sectors.map((sec) => (
+                      <option key={sec} value={sec} className="font-normal text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-900">
+                        {sec}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+                <optgroup label="Other / Specialized Sector" className="font-bold text-blue-600 dark:text-blue-400">
+                  <option value="CUSTOM" className="font-semibold text-blue-600 dark:text-blue-400">
+                    ✨ Other (Type Custom Industry Sector...)
+                  </option>
+                </optgroup>
               </select>
+
+              {(isCustomIndustry || (!ALL_INDUSTRY_SECTORS.includes(industry) && industry)) && (
+                <div className="pt-1.5 animate-in fade-in duration-200">
+                  <input
+                    type="text"
+                    value={industry}
+                    onChange={(e) => setIndustry(e.target.value)}
+                    placeholder="Type your specific industry sector (e.g. Space Logistics, Oceanography)..."
+                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-blue-300 dark:border-blue-700 bg-blue-50/60 dark:bg-slate-800/80 focus:ring-2 focus:ring-blue-600 font-medium text-slate-900 dark:text-white outline-none"
+                    autoFocus
+                  />
+                  <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 pl-1">
+                    Custom sector will be used for precision ATS evaluation and job benchmarks.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 

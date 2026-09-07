@@ -60,9 +60,12 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
     : (DEFAULT_SAMPLE_ANALYSIS.portfolioProjectIdeas || []);
 
   const portfolioProjects: PortfolioProjectIdea[] = rawProjects.filter(p => {
-    const matchesDiff = projectDifficultyFilter === 'All' || p.difficulty.toLowerCase() === projectDifficultyFilter.toLowerCase();
+    const matchesDiff = projectDifficultyFilter === 'All' || (p.difficulty || '').toLowerCase() === projectDifficultyFilter.toLowerCase();
     const query = projectSearchFilter.toLowerCase();
-    const matchesQuery = !query || p.title.toLowerCase().includes(query) || p.techStack.some(t => t.toLowerCase().includes(query)) || p.keySkillsDemonstrated.some(s => s.toLowerCase().includes(query));
+    const matchesQuery = !query || 
+      (p.title || '').toLowerCase().includes(query) || 
+      (p.techStack || []).some(t => (t || '').toLowerCase().includes(query)) || 
+      (p.keySkillsDemonstrated || []).some(s => (s || '').toLowerCase().includes(query));
     return matchesDiff && matchesQuery;
   });
 

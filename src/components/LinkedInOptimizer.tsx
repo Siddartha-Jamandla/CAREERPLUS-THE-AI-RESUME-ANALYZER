@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Share2,
   Sparkles,
@@ -20,13 +20,22 @@ import {
   Send,
   Sliders,
   CheckCircle2,
-  Bookmark
+  Bookmark,
+  Hash,
+  AlertCircle,
+  HelpCircle,
+  FileText,
+  Clock,
+  ThumbsUp,
+  UserPlus
 } from 'lucide-react';
-import { ResumeAnalysisResult, LinkedInProfileResult } from '../types';
+import { ResumeAnalysisResult, LinkedInProfileResult, UserProfile } from '../types';
 
 interface LinkedInOptimizerProps {
-  analysis: ResumeAnalysisResult;
-  targetRole: string;
+  analysis?: ResumeAnalysisResult | null;
+  targetRole?: string;
+  currentUser?: UserProfile | null;
+  onNavigateBack?: () => void;
 }
 
 interface GeneratedPostResult {
@@ -50,36 +59,57 @@ interface GeneratedPostResult {
 export const LinkedInOptimizer: React.FC<LinkedInOptimizerProps> = ({
   analysis,
   targetRole,
+  currentUser,
+  onNavigateBack
 }) => {
-  const [activeTab, setActiveTab] = useState<'profile' | 'post-generator'>('post-generator');
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [activeTab, setActiveTab] = useState<'post-generator' | 'profile' | 'outreach'>('post-generator');
+  const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(false);
   const [profile, setProfile] = useState<LinkedInProfileResult | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [statusNotice, setStatusNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  // Candidate Branding Default Details
-  const candidateName = analysis?.extractedDetails?.candidateName || 'Siddartha Jamandla';
-  const candidateRole = analysis?.extractedDetails?.currentRole || targetRole || 'AIML Engineer & AI Systems Architect';
+  // Candidate Branding Details dynamically prioritized from logged-in currentUser
+  const candidateName = currentUser?.name || analysis?.extractedDetails?.candidateName || 'Siddartha Jamandla';
+  const candidateRole = currentUser?.targetRole || targetRole || analysis?.extractedDetails?.currentRole || 'AIML Engineer & AI Systems Architect';
 
   // LinkedIn Post Generator State
-  const [linkedinUrl, setLinkedinUrl] = useState<string>('https://www.linkedin.com/in/siddartha-jamandla-97350b384?utm_source=share_via&utm_content=profile&utm_medium=member_android');
+  const [linkedinUrl, setLinkedinUrl] = useState<string>(
+    currentUser?.linkedinUrl || 'https://www.linkedin.com/in/siddartha-jamandla-97350b384'
+  );
   const [postType, setPostType] = useState<string>('Project Showcase & Technical Deep Dive');
-  const [topic, setTopic] = useState<string>('Architecting a high-throughput AI Career Intelligence Engine with sub-50ms latency using React, Node.js & Redis');
+  const [topic, setTopic] = useState<string>(
+    'Architecting a high-throughput AI Career Intelligence Engine with sub-50ms latency using React, Node.js & Redis'
+  );
   const [tone, setTone] = useState<string>('Inspiring, Technical, and Professional');
   const [isGeneratingPost, setIsGeneratingPost] = useState<boolean>(false);
   const [generatedPost, setGeneratedPost] = useState<GeneratedPostResult | null>(null);
   const [selectedTheme, setSelectedTheme] = useState<'dark-cyber' | 'gradient-blue' | 'minimal-white' | 'tech-purple'>('dark-cyber');
 
+  // Outreach & InMail state
+  const [recipientName, setRecipientName] = useState<string>('Alex');
+  const [companyName, setCompanyName] = useState<string>('Google');
+  const [outreachType, setOutreachType] = useState<'connection-note' | 'recruiter-pitch' | 'hiring-manager' | 'recommendation'>('connection-note');
+
+  // Sync with currentUser if they log in or update profile
+  useEffect(() => {
+    if (currentUser?.linkedinUrl) {
+      setLinkedinUrl(currentUser.linkedinUrl);
+    }
+  }, [currentUser]);
+
   const handleGenerateProfile = async () => {
-    setIsLoading(true);
+    setIsLoadingProfile(true);
+    setStatusNotice(null);
     try {
       const response = await fetch('/api/generate-linkedin-profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          targetRole,
+          targetRole: candidateRole,
           resumeDetails: {
             ...analysis?.extractedDetails,
             candidateName,
+            currentRole: candidateRole
           },
         }),
       });
@@ -90,16 +120,24 @@ export const LinkedInOptimizer: React.FC<LinkedInOptimizerProps> = ({
 
       const data = await response.json();
       setProfile(data);
+      setStatusNotice({
+        type: 'success',
+        message: 'LinkedIn SEO Profile & Headline variations generated successfully!'
+      });
     } catch (err: any) {
       console.error(err);
-      alert('Error generating LinkedIn profile: ' + err.message);
+      setStatusNotice({
+        type: 'error',
+        message: err.message || 'Error generating LinkedIn profile optimization.'
+      });
     } finally {
-      setIsLoading(false);
+      setIsLoadingProfile(false);
     }
   };
 
   const handleGeneratePost = async () => {
     setIsGeneratingPost(true);
+    setStatusNotice(null);
     try {
       const response = await fetch('/api/generate-linkedin-post', {
         method: 'POST',
@@ -124,9 +162,16 @@ export const LinkedInOptimizer: React.FC<LinkedInOptimizerProps> = ({
       if (data.bannerGraphic?.visualTheme) {
         setSelectedTheme(data.bannerGraphic.visualTheme as any);
       }
+      setStatusNotice({
+        type: 'success',
+        message: 'Viral LinkedIn post and graphic banner synthesized!'
+      });
     } catch (err: any) {
       console.error(err);
-      alert('Error generating post: ' + err.message);
+      setStatusNotice({
+        type: 'error',
+        message: err.message || 'Error generating LinkedIn post.'
+      });
     } finally {
       setIsGeneratingPost(false);
     }
@@ -138,404 +183,433 @@ export const LinkedInOptimizer: React.FC<LinkedInOptimizerProps> = ({
     setTimeout(() => setCopiedKey(null), 2000);
   };
 
+  const handleOpenLinkedInShare = () => {
+    if (!generatedPost) return;
+    const shareText = `${generatedPost.postText}\n\n${generatedPost.hashtags.join(' ')}`;
+    const url = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(shareText)}`;
+    window.open(url, '_blank');
+  };
+
+  // Predefined Outreach templates dynamic to candidateName and role
+  const getOutreachMessage = () => {
+    switch (outreachType) {
+      case 'connection-note': {
+        // LinkedIn connection notes are strictly limited to 300 characters
+        const text = `Hi ${recipientName}, I noticed your leadership on ${companyName}'s engineering team. As a ${candidateRole} scaling high-throughput distributed systems, I'd love to connect and follow your team's technical journey!`;
+        return text.slice(0, 300);
+      }
+      case 'recruiter-pitch':
+        return `Hi ${recipientName},\n\nI hope you're having a great week. I noticed you lead technical talent acquisition for engineering roles at ${companyName}.\n\nI'm a ${candidateRole} with hands-on experience building low-latency microservices, cloud pipelines, and AI systems. I've followed ${companyName}'s recent developments and would love to introduce myself if you are exploring senior engineering candidates.\n\nLooking forward to connecting!\n\nBest regards,\n${candidateName}\n${linkedinUrl}`;
+      case 'hiring-manager':
+        return `Hi ${recipientName},\n\nI recently read about ${companyName}'s work on scalable architecture. As a ${candidateRole}, I specialize in optimizing high-concurrency systems, reducing query latency, and building resilient APIs.\n\nI would value 10 minutes to learn more about the technical challenges your team is tackling this quarter and see if my background might be a strong fit for your roadmap.\n\nBest regards,\n${candidateName}\n${linkedinUrl}`;
+      case 'recommendation':
+        return `Hi ${recipientName},\n\nHope you are doing well! I truly enjoyed our time collaborating together. I am currently refreshing my LinkedIn profile to reflect my recent work as a ${candidateRole}, and I was wondering if you would be open to writing a brief 2-3 sentence recommendation highlighting our technical collaboration?\n\nI'd be more than happy to return the favor as well!\n\nWarmly,\n${candidateName}`;
+    }
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-12">
       {/* Top Header & Sub-Tabs Navigation */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <div className="flex items-center space-x-2 text-blue-600 text-xs font-bold uppercase tracking-wider mb-1">
+          <div className="flex items-center space-x-2 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-wider mb-1">
             <Share2 className="w-4 h-4" />
             <span>LinkedIn Executive Studio & Personal Branding</span>
           </div>
-          <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
             LinkedIn Post Generator & Profile Optimizer
           </h2>
-          <p className="text-slate-600 text-xs sm:text-sm mt-1">
-            Build viral LinkedIn posts with AI-generated visual graphics, hashtag strategy, and recruiter search optimization for <strong className="text-slate-900">{candidateName}</strong>.
+          <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm mt-1">
+            Build viral LinkedIn posts with AI-generated visual graphics, hashtag strategy, and recruiter search optimization for{' '}
+            <strong className="text-slate-900 dark:text-white underline decoration-blue-500 underline-offset-2">
+              {candidateName}
+            </strong>
+            {currentUser && (
+              <span className="ml-2 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                ✓ Account Active
+              </span>
+            )}
           </p>
         </div>
 
         {/* Tab Selector */}
-        <div className="flex items-center bg-slate-100 p-1 rounded-xl shrink-0">
+        <div className="flex flex-wrap items-center bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl shrink-0 gap-1">
           <button
             onClick={() => setActiveTab('post-generator')}
-            className={`px-4 py-2 text-xs font-bold rounded-lg transition-all flex items-center space-x-1.5 cursor-pointer ${
+            className={`px-3.5 py-2 text-xs font-bold rounded-xl transition-all flex items-center space-x-1.5 cursor-pointer ${
               activeTab === 'post-generator'
                 ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
             }`}
           >
             <PenTool className="w-3.5 h-3.5" />
-            <span>Post & Visual Banner Generator</span>
+            <span>Post & Visual Banner Studio</span>
           </button>
           <button
             onClick={() => setActiveTab('profile')}
-            className={`px-4 py-2 text-xs font-bold rounded-lg transition-all flex items-center space-x-1.5 cursor-pointer ${
+            className={`px-3.5 py-2 text-xs font-bold rounded-xl transition-all flex items-center space-x-1.5 cursor-pointer ${
               activeTab === 'profile'
                 ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
             }`}
           >
             <UserCheck className="w-3.5 h-3.5" />
             <span>Profile & Recruiter SEO</span>
           </button>
+          <button
+            onClick={() => setActiveTab('outreach')}
+            className={`px-3.5 py-2 text-xs font-bold rounded-xl transition-all flex items-center space-x-1.5 cursor-pointer ${
+              activeTab === 'outreach'
+                ? 'bg-blue-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
+            }`}
+          >
+            <UserPlus className="w-3.5 h-3.5" />
+            <span>InMail & Outreach Hub</span>
+          </button>
         </div>
       </div>
 
-      {activeTab === 'post-generator' ? (
-        <div className="space-y-6">
-          {/* Post Generation Controls Card */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center space-x-2">
-                <Globe className="w-4 h-4 text-blue-600" />
-                <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
-                  Reference LinkedIn Account & Content Objective
-                </h3>
-              </div>
-              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
-                Active Profile: {candidateName}
-              </span>
-            </div>
+      {/* NOTIFICATION FEEDBACK BANNER */}
+      {statusNotice && (
+        <div className={`p-4 rounded-2xl border flex items-center justify-between text-xs font-bold animate-in fade-in duration-200 ${
+          statusNotice.type === 'success'
+            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-800'
+            : 'bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border-rose-300 dark:border-rose-800'
+        }`}>
+          <div className="flex items-center space-x-2">
+            {statusNotice.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            )}
+            <span>{statusNotice.message}</span>
+          </div>
+          <button
+            onClick={() => setStatusNotice(null)}
+            className="text-[11px] underline opacity-75 hover:opacity-100 cursor-pointer ml-4"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* TAB 1: VIRAL POST & VISUAL GRAPHIC STUDIO */}
+      {activeTab === 'post-generator' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Controls Column */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center space-x-2">
+                  <Sliders className="w-4 h-4 text-blue-600" />
+                  <span>Post Configuration</span>
+                </h3>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300">
+                  AI Viral Engine
+                </span>
+              </div>
+
+              {/* Author Identity Badge */}
+              <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+                <div>
+                  <div className="font-extrabold text-slate-900 dark:text-white">{candidateName}</div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">{candidateRole}</div>
+                </div>
+                <span className="text-[10px] font-mono bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-300 px-2 py-1 rounded-md font-bold">
+                  Author
+                </span>
+              </div>
+
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  LinkedIn Profile URL / Handle
-                </label>
-                <input
-                  type="text"
-                  value={linkedinUrl}
-                  onChange={(e) => setLinkedinUrl(e.target.value)}
-                  placeholder="https://www.linkedin.com/in/siddartha-jamandla-97350b384"
-                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Post Objective</label>
+                <select
+                  value={postType}
+                  onChange={(e) => setPostType(e.target.value)}
+                  className="w-full mt-1.5 p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-900 dark:text-white outline-none"
+                >
+                  <option>Project Showcase & Technical Deep Dive</option>
+                  <option>Career Transition / "Open to New Opportunities"</option>
+                  <option>Engineering Problem Solved & Lessons Learned</option>
+                  <option>Industry Trend Analysis & Perspective</option>
+                  <option>System Architecture Milestone</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Core Topic / Achievement</label>
+                <textarea
+                  rows={3}
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  placeholder="e.g. Scaling real-time WebSocket connections or refactoring legacy monolith to microservices..."
+                  className="w-full mt-1.5 p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Post Objective / Type
-                </label>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Voice & Tone</label>
                 <select
-                  value={postType}
-                  onChange={(e) => setPostType(e.target.value)}
-                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  value={tone}
+                  onChange={(e) => setTone(e.target.value)}
+                  className="w-full mt-1.5 p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-900 dark:text-white outline-none"
                 >
-                  <option value="Project Showcase & Technical Deep Dive">🚀 Project Showcase & Tech Architecture</option>
-                  <option value="Thought Leadership & Lessons Learned">💡 Thought Leadership & Lessons Learned</option>
-                  <option value="Career Milestone & Promotion">🎉 Career Milestone & Promotion</option>
-                  <option value="Technical Code Breakdown">🛠️ Technical Code & Design Walkthrough</option>
-                  <option value="Hiring & Open to Work Announcement">🔍 Hiring / Open to Work Announcement</option>
+                  <option>Inspiring, Technical, and Professional</option>
+                  <option>Bold, Direct, and Architecture-Focused</option>
+                  <option>Humble Learner & Growth Mindset</option>
+                  <option>Senior Executive & Strategic Leader</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Tone & Personal Voice
-                </label>
-                <select
-                  value={tone}
-                  onChange={(e) => setTone(e.target.value)}
-                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-lg font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="Inspiring, Technical, and Professional">Inspiring, Technical & Professional</option>
-                  <option value="Metric-Driven & Direct">Metric-Driven & Direct Executive</option>
-                  <option value="Conversational Tech Storyteller">Conversational Tech Storyteller</option>
-                  <option value="Bold & Visionary">Bold & Visionary Industry Perspective</option>
-                </select>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">LinkedIn Profile URL</label>
+                <input
+                  type="url"
+                  value={linkedinUrl}
+                  onChange={(e) => setLinkedinUrl(e.target.value)}
+                  className="w-full mt-1.5 p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white outline-none"
+                />
               </div>
-            </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Specific Topic, Project, or Metric to Feature
-              </label>
-              <textarea
-                rows={2}
-                value={topic}
-                onChange={(e) => setTopic(e.target.value)}
-                placeholder="Describe your project, latency improvements, team milestones, or technical lessons..."
-                className="w-full text-xs p-3 bg-slate-50 border border-slate-200 rounded-lg font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
+              <button
+                onClick={handleGeneratePost}
+                disabled={isGeneratingPost}
+                className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-black rounded-2xl shadow-lg shadow-blue-500/20 flex items-center justify-center space-x-2 transition-all cursor-pointer disabled:opacity-50"
+              >
+                {isGeneratingPost ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>Synthesizing Viral Post...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-4 h-4 text-amber-300" />
+                    <span>Generate Viral Post & Graphic Banner</span>
+                  </>
+                )}
+              </button>
             </div>
-
-            <button
-              onClick={handleGeneratePost}
-              disabled={isGeneratingPost}
-              className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-black text-xs sm:text-sm rounded-xl transition-all shadow-xs flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
-            >
-              {isGeneratingPost ? (
-                <>
-                  <RefreshCw className="w-4 h-4 animate-spin text-blue-200" />
-                  <span>Generating Post Copy & AI Visual Graphic...</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-4 h-4 text-amber-300" />
-                  <span>Generate LinkedIn Post & Custom Visual Graphic</span>
-                </>
-              )}
-            </button>
           </div>
 
-          {/* Generated LinkedIn Post Display Section */}
-          {generatedPost ? (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              {/* Left Column: LinkedIn Post Text Preview */}
-              <div className="lg:col-span-6 space-y-4">
-                <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-8 h-8 rounded-full bg-blue-600 text-white font-extrabold flex items-center justify-center text-xs">
+          {/* Post Output & Visual Banner Column */}
+          <div className="lg:col-span-7 space-y-4">
+            {generatedPost ? (
+              <div className="space-y-4">
+                
+                {/* LinkedIn Feed Post Preview Card */}
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
+                  <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-sm">
                         {candidateName.charAt(0)}
                       </div>
                       <div>
-                        <h4 className="text-xs font-bold text-slate-900">{candidateName}</h4>
-                        <p className="text-[10px] text-slate-500">{candidateRole}</p>
+                        <div className="text-sm font-black text-slate-900 dark:text-white">{candidateName}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">{candidateRole}</div>
+                        <div className="text-[10px] text-slate-400 flex items-center space-x-1 mt-0.5">
+                          <span>Just now</span>
+                          <span>•</span>
+                          <Globe className="w-3 h-3 inline" />
+                        </div>
                       </div>
                     </div>
-                    <button
-                      onClick={() => handleCopy(`${generatedPost.hookHeadline}\n\n${generatedPost.postText}\n\n${generatedPost.hashtags.join(' ')}`, 'full_post')}
-                      className="px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold text-xs rounded-lg transition-colors flex items-center space-x-1 cursor-pointer"
-                    >
-                      {copiedKey === 'full_post' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedKey === 'full_post' ? 'Copied Full Post' : 'Copy Post Text'}</span>
-                    </button>
+
+                    <div className="flex items-center space-x-2">
+                      <button
+                        onClick={() => handleCopy(generatedPost.postText + '\n\n' + generatedPost.hashtags.join(' '), 'full-post')}
+                        className="flex items-center space-x-1 px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold cursor-pointer"
+                      >
+                        {copiedKey === 'full-post' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                        <span>{copiedKey === 'full-post' ? 'Copied' : 'Copy'}</span>
+                      </button>
+
+                      <button
+                        onClick={handleOpenLinkedInShare}
+                        className="flex items-center space-x-1.5 px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black shadow-sm cursor-pointer"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Post to LinkedIn</span>
+                      </button>
+                    </div>
                   </div>
 
-                  {/* Scroll-Stopping Hook */}
-                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl">
-                    <span className="text-[10px] font-black text-amber-800 uppercase block mb-1">
-                      🔥 Scroll-Stopping Hook Line
-                    </span>
-                    <p className="text-xs font-bold text-slate-900">
-                      {generatedPost.hookHeadline}
-                    </p>
-                  </div>
+                  {/* Hook Headline */}
+                  {generatedPost.hookHeadline && (
+                    <div className="p-3 bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-200 dark:border-amber-800 text-xs font-extrabold text-amber-900 dark:text-amber-200 flex items-start space-x-2">
+                      <Zap className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                      <span><strong>Hook Headline:</strong> {generatedPost.hookHeadline}</span>
+                    </div>
+                  )}
 
-                  {/* Post Body */}
-                  <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 leading-relaxed whitespace-pre-line font-normal">
+                  {/* Post Body Content */}
+                  <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
                     {generatedPost.postText}
                   </div>
 
-                  {/* Hashtags */}
-                  <div>
-                    <span className="text-[10px] font-bold text-slate-500 block mb-1 uppercase">Recommended Hashtags</span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {generatedPost.hashtags.map((tag, idx) => (
-                        <span key={idx} className="px-2.5 py-1 bg-blue-50 text-blue-800 text-[11px] font-bold rounded-md">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
+                  {/* Hashtags Strip */}
+                  <div className="flex flex-wrap items-center gap-1.5 pt-2">
+                    {generatedPost.hashtags.map((tag, idx) => (
+                      <span key={idx} className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
+                        {tag}
+                      </span>
+                    ))}
                   </div>
 
-                  {/* Quick Share to LinkedIn */}
-                  <a
-                    href="https://www.linkedin.com/feed/"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center space-x-2 text-center block"
-                  >
-                    <span>Open LinkedIn & Paste Post</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-
-                {/* Algorithm Reach & Timing Predictor */}
-                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3">
-                  <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
-                    <BarChart3 className="w-4 h-4 text-emerald-600" />
-                    <span>Algorithm Reach & Engagement Predictor</span>
-                  </h4>
-                  <div className="grid grid-cols-3 gap-3 text-center">
-                    <div className="bg-emerald-50 border border-emerald-100 p-2.5 rounded-xl">
-                      <span className="text-[10px] font-bold text-emerald-700 uppercase block">Reach Potential</span>
-                      <span className="text-base font-extrabold text-emerald-900">{generatedPost.engagementMetrics.estimatedReachScore}%</span>
-                    </div>
-                    <div className="bg-blue-50 border border-blue-100 p-2.5 rounded-xl">
-                      <span className="text-[10px] font-bold text-blue-700 uppercase block">Best Time</span>
-                      <span className="text-xs font-bold text-blue-900 leading-snug">{generatedPost.engagementMetrics.recommendedPostTime}</span>
-                    </div>
-                    <div className="bg-purple-50 border border-purple-100 p-2.5 rounded-xl">
-                      <span className="text-[10px] font-bold text-purple-700 uppercase block">Target Demographic</span>
-                      <span className="text-[11px] font-bold text-purple-900 leading-snug">{generatedPost.engagementMetrics.targetAudience}</span>
-                    </div>
+                  {/* Character Length Indicator */}
+                  <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500">
+                    <span>Optimal LinkedIn post length: 1,200–2,000 characters</span>
+                    <span className="font-mono font-bold text-slate-700 dark:text-slate-300">
+                      {generatedPost.postText.length} characters
+                    </span>
                   </div>
                 </div>
-              </div>
 
-              {/* Right Column: Interactive Visual Banner Graphic Canvas */}
-              <div className="lg:col-span-6 space-y-4">
-                <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div className="flex items-center space-x-2">
-                      <Image className="w-4 h-4 text-purple-600" />
-                      <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
-                        Accompanying Visual Banner Graphic
+                {/* Visual Graphic Banner Designer Card */}
+                {generatedPost.bannerGraphic && (
+                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center space-x-1.5">
+                        <Image className="w-4 h-4 text-purple-600" />
+                        <span>AI Visual Banner Graphic</span>
                       </h4>
+
+                      {/* Theme Toggle for Banner */}
+                      <div className="flex items-center space-x-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-[11px] font-bold">
+                        <button
+                          onClick={() => setSelectedTheme('dark-cyber')}
+                          className={`px-2 py-0.5 rounded-lg cursor-pointer ${selectedTheme === 'dark-cyber' ? 'bg-slate-950 text-cyan-400 shadow-xs' : 'text-slate-500'}`}
+                        >
+                          Cyber
+                        </button>
+                        <button
+                          onClick={() => setSelectedTheme('gradient-blue')}
+                          className={`px-2 py-0.5 rounded-lg cursor-pointer ${selectedTheme === 'gradient-blue' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-500'}`}
+                        >
+                          Blue
+                        </button>
+                        <button
+                          onClick={() => setSelectedTheme('tech-purple')}
+                          className={`px-2 py-0.5 rounded-lg cursor-pointer ${selectedTheme === 'tech-purple' ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-500'}`}
+                        >
+                          Purple
+                        </button>
+                      </div>
                     </div>
 
-                    {/* Theme Switcher */}
-                    <div className="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg">
-                      <button
-                        onClick={() => setSelectedTheme('dark-cyber')}
-                        className={`px-2 py-0.5 text-[10px] font-bold rounded ${selectedTheme === 'dark-cyber' ? 'bg-slate-900 text-white' : 'text-slate-600'}`}
-                      >
-                        Cyber
-                      </button>
-                      <button
-                        onClick={() => setSelectedTheme('gradient-blue')}
-                        className={`px-2 py-0.5 text-[10px] font-bold rounded ${selectedTheme === 'gradient-blue' ? 'bg-blue-600 text-white' : 'text-slate-600'}`}
-                      >
-                        Blue
-                      </button>
-                      <button
-                        onClick={() => setSelectedTheme('tech-purple')}
-                        className={`px-2 py-0.5 text-[10px] font-bold rounded ${selectedTheme === 'tech-purple' ? 'bg-purple-600 text-white' : 'text-slate-600'}`}
-                      >
-                        Purple
-                      </button>
-                      <button
-                        onClick={() => setSelectedTheme('minimal-white')}
-                        className={`px-2 py-0.5 text-[10px] font-bold rounded ${selectedTheme === 'minimal-white' ? 'bg-slate-200 text-slate-900' : 'text-slate-600'}`}
-                      >
-                        Light
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Rendered Visual Graphic Canvas Container */}
-                  <div
-                    id="linkedin-banner-canvas"
-                    className={`rounded-2xl p-6 md:p-8 aspect-16/9 flex flex-col justify-between transition-all shadow-md relative overflow-hidden ${
-                      selectedTheme === 'dark-cyber'
-                        ? 'bg-slate-950 text-white border border-slate-800'
-                        : selectedTheme === 'gradient-blue'
-                        ? 'bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-900 text-white'
+                    {/* Banner Card Graphic Display */}
+                    <div className={`p-8 rounded-2xl border transition-all duration-300 ${
+                      selectedTheme === 'gradient-blue'
+                        ? 'bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-950 text-white border-blue-700'
                         : selectedTheme === 'tech-purple'
-                        ? 'bg-gradient-to-br from-purple-950 via-slate-900 to-indigo-950 text-white'
-                        : 'bg-slate-50 text-slate-900 border border-slate-300'
-                    }`}
-                  >
-                    {/* Background Decorative Accents */}
-                    <div className="absolute top-0 right-0 w-48 h-48 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
-
-                    {/* Banner Top Header */}
-                    <div className="flex items-center justify-between relative z-10">
-                      <div className="flex items-center space-x-2">
-                        <div className="w-7 h-7 rounded-full bg-blue-500 text-white font-black text-xs flex items-center justify-center">
-                          {candidateName.charAt(0)}
-                        </div>
-                        <span className="font-extrabold text-xs tracking-tight">
-                          {candidateName}
-                        </span>
-                      </div>
-                      <span className="text-[10px] font-bold uppercase tracking-widest opacity-75 px-2.5 py-1 rounded-full border border-current">
-                        {candidateRole.split('&')[0]}
-                      </span>
-                    </div>
-
-                    {/* Banner Content Body */}
-                    <div className="my-4 space-y-2 relative z-10">
-                      <h3 className="text-lg md:text-xl font-black tracking-tight leading-tight">
-                        {generatedPost.bannerGraphic.bannerTitle}
-                      </h3>
-                      <p className={`text-xs md:text-sm font-medium leading-normal ${selectedTheme === 'minimal-white' ? 'text-slate-600' : 'text-slate-300'}`}>
-                        {generatedPost.bannerGraphic.bannerSubtitle}
-                      </p>
-
-                      {generatedPost.bannerGraphic.codeSnippetOrQuote && (
-                        <div className={`mt-3 p-2.5 rounded-lg text-[11px] font-mono leading-relaxed border ${
-                          selectedTheme === 'minimal-white'
-                            ? 'bg-slate-200 border-slate-300 text-slate-800'
-                            : 'bg-slate-900/80 border-slate-800 text-amber-300'
-                        }`}>
-                          <code>{generatedPost.bannerGraphic.codeSnippetOrQuote}</code>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Banner Bottom Badges */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-current/15 relative z-10">
-                      <div className="flex flex-wrap gap-1.5">
-                        {generatedPost.bannerGraphic.featuredBadges.map((badge, idx) => (
-                          <span
-                            key={idx}
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                              selectedTheme === 'minimal-white'
-                                ? 'bg-blue-100 text-blue-900'
-                                : 'bg-white/10 text-white backdrop-blur-xs'
-                            }`}
-                          >
-                            {badge}
+                        ? 'bg-gradient-to-br from-purple-900 via-indigo-950 to-slate-950 text-white border-purple-700'
+                        : 'bg-slate-950 text-slate-100 border-slate-800 shadow-2xl'
+                    }`}>
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full bg-white/10 text-cyan-300 font-bold">
+                            ARCHITECTURE HIGHLIGHT
                           </span>
-                        ))}
+                          <span className="text-xs font-black opacity-80">{candidateName}</span>
+                        </div>
+
+                        <div className="space-y-1">
+                          <h5 className="text-xl sm:text-2xl font-black tracking-tight leading-snug">
+                            {generatedPost.bannerGraphic.bannerTitle}
+                          </h5>
+                          <p className="text-xs sm:text-sm opacity-80 font-medium">
+                            {generatedPost.bannerGraphic.bannerSubtitle}
+                          </p>
+                        </div>
+
+                        {generatedPost.bannerGraphic.codeSnippetOrQuote && (
+                          <div className="p-3 bg-black/40 rounded-xl border border-white/10 font-mono text-[11px] text-cyan-300">
+                            "{generatedPost.bannerGraphic.codeSnippetOrQuote}"
+                          </div>
+                        )}
+
+                        <div className="flex flex-wrap gap-2 pt-2">
+                          {generatedPost.bannerGraphic.featuredBadges.map((badge, idx) => (
+                            <span key={idx} className="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-white/10 text-white">
+                              {badge}
+                            </span>
+                          ))}
+                        </div>
                       </div>
-
-                      <span className="text-[10px] font-bold opacity-60">
-                        {linkedinUrl.replace('https://', '')}
-                      </span>
                     </div>
-                  </div>
 
-                  {/* Download / Copy Visual Graphic Controls */}
-                  <div className="flex items-center space-x-2 pt-2">
-                    <button
-                      onClick={() => handleCopy(`Banner Title: ${generatedPost.bannerGraphic.bannerTitle}\nSubtitle: ${generatedPost.bannerGraphic.bannerSubtitle}\nAuthor: ${candidateName}`, 'banner_meta')}
-                      className="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl transition-colors flex items-center justify-center space-x-1 cursor-pointer"
-                    >
-                      {copiedKey === 'banner_meta' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedKey === 'banner_meta' ? 'Copied Specs' : 'Copy Graphic Specs'}</span>
-                    </button>
-
-                    <button
-                      onClick={() => alert(`Visual graphic for "${candidateName}" is generated and styled! You can take a screenshot of the card or use it directly on LinkedIn.`)}
-                      className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl transition-colors flex items-center space-x-1.5 cursor-pointer"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Ready for Post</span>
-                    </button>
+                    {/* Engagement Estimation Metrics */}
+                    {generatedPost.engagementMetrics && (
+                      <div className="grid grid-cols-3 gap-3 pt-2 text-center">
+                        <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-800">
+                          <div className="text-base font-black text-blue-600 dark:text-blue-400">
+                            {generatedPost.engagementMetrics.estimatedReachScore}/100
+                          </div>
+                          <div className="text-[10px] text-slate-500 uppercase font-bold mt-0.5">Reach Score</div>
+                        </div>
+                        <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-800">
+                          <div className="text-xs font-extrabold text-slate-800 dark:text-slate-200 truncate">
+                            {generatedPost.engagementMetrics.recommendedPostTime}
+                          </div>
+                          <div className="text-[10px] text-slate-500 uppercase font-bold mt-0.5">Best Time</div>
+                        </div>
+                        <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-800">
+                          <div className="text-xs font-extrabold text-slate-800 dark:text-slate-200 truncate">
+                            Tech Leaders
+                          </div>
+                          <div className="text-[10px] text-slate-500 uppercase font-bold mt-0.5">Audience</div>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
+                )}
+
               </div>
-            </div>
-          ) : (
-            <div className="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-10 text-center space-y-3">
-              <PenTool className="w-10 h-10 text-slate-400 mx-auto" />
-              <h4 className="font-bold text-slate-700 text-sm">AI LinkedIn Post Studio Ready</h4>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
-                Customize your topic and click "Generate LinkedIn Post & Custom Visual Graphic" above to build a viral-ready post with copy, hashtags, and an accompanying branded visual graphic.
-              </p>
-            </div>
-          )}
+            ) : (
+              /* Empty state before generating */
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center space-y-4">
+                <div className="w-16 h-16 rounded-3xl bg-blue-50 dark:bg-slate-800 flex items-center justify-center mx-auto text-blue-600 dark:text-blue-400">
+                  <PenTool className="w-8 h-8" />
+                </div>
+                <h4 className="text-base font-black text-slate-900 dark:text-white">
+                  Ready to Craft Your High-Impact Post
+                </h4>
+                <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+                  Select your objective on the left and click "Generate Viral Post" to create high-performing content with graphic banners and hashtags.
+                </p>
+              </div>
+            )}
+          </div>
         </div>
-      ) : (
-        /* Profile SEO & Recruiter Optimization Tab */
+      )}
+
+      {/* TAB 2: PROFILE & RECRUITER SEO OPTIMIZER */}
+      {activeTab === 'profile' && (
         <div className="space-y-6">
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs flex items-center justify-between gap-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
-                Recruiter Search & Profile Headline Optimizer
+              <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center space-x-2">
+                <Award className="w-5 h-5 text-blue-600" />
+                <span>LinkedIn Recruiter Search & Profile Optimization</span>
               </h3>
-              <p className="text-xs text-slate-600 mt-1">
-                Generate high-converting headlines, first-person "About" bio, and direct recruiter networking icebreakers.
+              <p className="text-xs text-slate-500 mt-0.5">
+                Generate high-ranking headlines, rich "About" summaries, and recruiter keyword endorsements for {candidateName}.
               </p>
             </div>
+
             <button
               onClick={handleGenerateProfile}
-              disabled={isLoading}
-              className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-full transition-all shadow-xs flex items-center space-x-2 shrink-0 cursor-pointer disabled:opacity-50"
+              disabled={isLoadingProfile}
+              className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2.5 rounded-2xl text-xs shadow-md transition-all cursor-pointer disabled:opacity-50 shrink-0"
             >
-              {isLoading ? (
+              {isLoadingProfile ? (
                 <>
-                  <RefreshCw className="w-4 h-4 animate-spin text-blue-200" />
-                  <span>Optimizing Profile with AI...</span>
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <span>Optimizing Profile...</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4 text-amber-300" />
-                  <span>Generate Profile Strategy</span>
+                  <span>{profile ? 'Regenerate Profile' : 'Generate Profile SEO'}</span>
                 </>
               )}
             </button>
@@ -543,170 +617,252 @@ export const LinkedInOptimizer: React.FC<LinkedInOptimizerProps> = ({
 
           {profile ? (
             <div className="space-y-6">
-              {/* Headlines Card */}
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-                <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider text-xs border-b border-slate-100 pb-2 flex items-center space-x-2">
-                  <Zap className="w-4 h-4 text-amber-500 fill-amber-500" />
-                  <span>Recommended High-Converting Headlines for {candidateName}</span>
-                </h3>
+              
+              {/* 3 Optimized Headlines */}
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
+                <h4 className="text-xs font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                  Headline Variations (Max 220 Chars)
+                </h4>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 flex flex-col justify-between">
-                    <div>
-                      <span className="text-[10px] font-extrabold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full uppercase">
-                        SEO & Recruiter Search
+                <div className="space-y-3">
+                  {/* Headline 1 */}
+                  <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-extrabold text-blue-700 dark:text-blue-300">Option 1: SEO Algorithm Optimized</span>
+                      <span className="text-[11px] font-mono text-slate-500">
+                        {profile.headlines.seoOptimized.length}/220 chars
                       </span>
-                      <p className="text-xs font-bold text-slate-800 mt-2 leading-relaxed">
-                        "{profile.headlines.seoOptimized}"
-                      </p>
                     </div>
+                    <p className="text-xs font-semibold text-slate-900 dark:text-white leading-relaxed">
+                      {profile.headlines.seoOptimized}
+                    </p>
                     <button
-                      onClick={() => handleCopy(profile.headlines.seoOptimized, 'seo')}
-                      className="w-full mt-2 py-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold text-xs rounded-lg transition-colors flex items-center justify-center space-x-1 cursor-pointer"
+                      onClick={() => handleCopy(profile.headlines.seoOptimized, 'headline-seo')}
+                      className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center space-x-1 cursor-pointer pt-1"
                     >
-                      {copiedKey === 'seo' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedKey === 'seo' ? 'Copied' : 'Copy Headline'}</span>
+                      {copiedKey === 'headline-seo' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                      <span>{copiedKey === 'headline-seo' ? 'Copied to Clipboard' : 'Copy Headline'}</span>
                     </button>
                   </div>
 
-                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 flex flex-col justify-between">
-                    <div>
-                      <span className="text-[10px] font-extrabold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full uppercase">
-                        Impact & Leadership
+                  {/* Headline 2 */}
+                  <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-extrabold text-purple-700 dark:text-purple-300">Option 2: Impact & Leadership Focused</span>
+                      <span className="text-[11px] font-mono text-slate-500">
+                        {profile.headlines.impactLeader.length}/220 chars
                       </span>
-                      <p className="text-xs font-bold text-slate-800 mt-2 leading-relaxed">
-                        "{profile.headlines.impactLeader}"
-                      </p>
                     </div>
+                    <p className="text-xs font-semibold text-slate-900 dark:text-white leading-relaxed">
+                      {profile.headlines.impactLeader}
+                    </p>
                     <button
-                      onClick={() => handleCopy(profile.headlines.impactLeader, 'impact')}
-                      className="w-full mt-2 py-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold text-xs rounded-lg transition-colors flex items-center justify-center space-x-1 cursor-pointer"
+                      onClick={() => handleCopy(profile.headlines.impactLeader, 'headline-leader')}
+                      className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center space-x-1 cursor-pointer pt-1"
                     >
-                      {copiedKey === 'impact' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedKey === 'impact' ? 'Copied' : 'Copy Headline'}</span>
+                      {copiedKey === 'headline-leader' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                      <span>{copiedKey === 'headline-leader' ? 'Copied to Clipboard' : 'Copy Headline'}</span>
                     </button>
                   </div>
 
-                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 flex flex-col justify-between">
-                    <div>
-                      <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full uppercase">
-                        Technical Depth
+                  {/* Headline 3 */}
+                  <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-extrabold text-emerald-700 dark:text-emerald-300">Option 3: Technical Specialist</span>
+                      <span className="text-[11px] font-mono text-slate-500">
+                        {profile.headlines.technicalSpecialist.length}/220 chars
                       </span>
-                      <p className="text-xs font-bold text-slate-800 mt-2 leading-relaxed">
-                        "{profile.headlines.technicalSpecialist}"
-                      </p>
                     </div>
+                    <p className="text-xs font-semibold text-slate-900 dark:text-white leading-relaxed">
+                      {profile.headlines.technicalSpecialist}
+                    </p>
                     <button
-                      onClick={() => handleCopy(profile.headlines.technicalSpecialist, 'tech')}
-                      className="w-full mt-2 py-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold text-xs rounded-lg transition-colors flex items-center justify-center space-x-1 cursor-pointer"
+                      onClick={() => handleCopy(profile.headlines.technicalSpecialist, 'headline-tech')}
+                      className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center space-x-1 cursor-pointer pt-1"
                     >
-                      {copiedKey === 'tech' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedKey === 'tech' ? 'Copied' : 'Copy Headline'}</span>
+                      {copiedKey === 'headline-tech' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                      <span>{copiedKey === 'headline-tech' ? 'Copied to Clipboard' : 'Copy Headline'}</span>
                     </button>
                   </div>
                 </div>
               </div>
 
-              {/* About Bio & Skills */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                    <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
-                      <UserCheck className="w-4 h-4 text-blue-600" />
-                      <span>Optimized "About" Bio Section</span>
-                    </h3>
+              {/* High-Converting About Summary */}
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                    High-Converting "About" Summary (Max 2,600 Chars)
+                  </h4>
+                  <div className="flex items-center space-x-3 text-xs">
+                    <span className="font-mono text-slate-500">{profile.aboutBio.length}/2,600 chars</span>
                     <button
-                      onClick={() => handleCopy(profile.aboutBio, 'about')}
-                      className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-full transition-colors flex items-center space-x-1 cursor-pointer"
+                      onClick={() => handleCopy(profile.aboutBio, 'about-bio')}
+                      className="flex items-center space-x-1 px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg font-bold hover:bg-slate-200 cursor-pointer"
                     >
-                      {copiedKey === 'about' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedKey === 'about' ? 'Copied Bio' : 'Copy Bio'}</span>
+                      {copiedKey === 'about-bio' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                      <span>{copiedKey === 'about-bio' ? 'Copied' : 'Copy About Bio'}</span>
                     </button>
                   </div>
-
-                  <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 leading-relaxed whitespace-pre-line">
-                    {profile.aboutBio}
-                  </div>
                 </div>
 
-                <div className="lg:col-span-5 space-y-6">
-                  {/* Top Skills for Recruiter Endorsement */}
-                  <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-                    <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-2 flex items-center space-x-2">
-                      <Award className="w-4 h-4 text-purple-600" />
-                      <span>Top Skills to List for Algorithm Ranking</span>
-                    </h3>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {profile.topSkillsToFeature.map((skill, idx) => (
-                        <span
-                          key={idx}
-                          className="px-3 py-1 bg-purple-50 border border-purple-200 text-purple-800 font-bold text-xs rounded-full shadow-2xs"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Featured Bullet Points */}
-                  <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-                    <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-2 flex items-center space-x-2">
-                      <Sparkles className="w-4 h-4 text-blue-600" />
-                      <span>Featured Posts / Media Accomplishments</span>
-                    </h3>
-
-                    <ul className="space-y-2 list-disc list-inside text-xs text-slate-700 leading-relaxed">
-                      {profile.featuredHighlights.map((fh, idx) => (
-                        <li key={idx} className="pl-1">{fh}</li>
-                      ))}
-                    </ul>
-                  </div>
+                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed text-slate-800 dark:text-slate-200">
+                  {profile.aboutBio}
                 </div>
               </div>
 
-              {/* Direct Recruiter Messaging Icebreakers */}
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-                <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-2 flex items-center space-x-2">
-                  <MessageSquare className="w-4 h-4 text-emerald-600" />
-                  <span>Direct Recruiter Networking Connection Messages</span>
-                </h3>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {profile.networkingIcebreakers.map((msg, idx) => (
-                    <div key={idx} className="bg-emerald-50/50 border border-emerald-200 rounded-xl p-4 space-y-3 flex flex-col justify-between">
-                      <div>
-                        <span className="text-[10px] font-extrabold text-emerald-800 uppercase block mb-1">
-                          Icebreaker #{idx + 1}
-                        </span>
-                        <p className="text-xs text-slate-800 leading-relaxed italic">
-                          "{msg}"
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => handleCopy(msg, `ice_${idx}`)}
-                        className="w-full mt-2 py-1.5 bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 font-bold text-xs rounded-lg transition-colors flex items-center justify-center space-x-1 cursor-pointer"
-                      >
-                        {copiedKey === `ice_${idx}` ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                        <span>{copiedKey === `ice_${idx}` ? 'Copied Note' : 'Copy Connection Note'}</span>
-                      </button>
-                    </div>
-                  ))}
+              {/* Skills & Featured Highlights Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                {/* Top Recruiter Search Keywords */}
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                      Recruiter Keyword Tags
+                    </h4>
+                    <button
+                      onClick={() => handleCopy(profile.topSkillsToFeature.join(', '), 'skills-copy')}
+                      className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                    >
+                      {copiedKey === 'skills-copy' ? 'Copied All' : 'Copy All'}
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {profile.topSkillsToFeature.map((skill, idx) => (
+                      <span key={idx} className="px-3 py-1 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 rounded-xl text-xs font-semibold border border-blue-200 dark:border-blue-800">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
                 </div>
+
+                {/* Featured Highlights Bullets */}
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs space-y-3">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                    Featured Accomplishments
+                  </h4>
+                  <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300">
+                    {profile.featuredHighlights.map((hl, idx) => (
+                      <li key={idx} className="flex items-start space-x-2">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                        <span>{hl}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
               </div>
+
             </div>
           ) : (
-            <div className="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-12 text-center space-y-3">
-              <Share2 className="w-10 h-10 text-slate-400 mx-auto" />
-              <h4 className="font-bold text-slate-700 text-sm">LinkedIn Profile Strategy Ready</h4>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                Click "Generate Profile Strategy" to build tailored SEO headlines, bio copy, and recruiter outreach notes for {candidateName}.
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center space-y-4">
+              <div className="w-16 h-16 rounded-3xl bg-blue-50 dark:bg-slate-800 flex items-center justify-center mx-auto text-blue-600 dark:text-blue-400">
+                <UserCheck className="w-8 h-8" />
+              </div>
+              <h4 className="text-base font-black text-slate-900 dark:text-white">
+                Generate Optimized Headlines & Bio
+              </h4>
+              <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+                Click "Generate Profile SEO" above to create algorithm-friendly headlines, a high-converting About section, and top recruiter keyword endorsements.
               </p>
             </div>
           )}
         </div>
       )}
+
+      {/* TAB 3: INMAIL & OUTREACH HUB */}
+      {activeTab === 'outreach' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-4 space-y-4">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs space-y-4">
+              <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center space-x-2">
+                <Send className="w-4 h-4 text-blue-600" />
+                <span>Message Settings</span>
+              </h3>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Outreach Objective</label>
+                <select
+                  value={outreachType}
+                  onChange={(e) => setOutreachType(e.target.value as any)}
+                  className="w-full mt-1.5 p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-900 dark:text-white outline-none"
+                >
+                  <option value="connection-note">Connection Request (Max 300 Chars)</option>
+                  <option value="recruiter-pitch">Message to Recruiter / Talent Lead</option>
+                  <option value="hiring-manager">Message to Engineering Manager</option>
+                  <option value="recommendation">LinkedIn Recommendation Request</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Recipient First Name</label>
+                <input
+                  type="text"
+                  value={recipientName}
+                  onChange={(e) => setRecipientName(e.target.value)}
+                  placeholder="e.g. Alex"
+                  className="w-full mt-1.5 p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Target Company</label>
+                <input
+                  type="text"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  placeholder="e.g. Google"
+                  className="w-full mt-1.5 p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none"
+                />
+              </div>
+
+              <div className="p-3 bg-blue-50 dark:bg-blue-950/40 rounded-xl border border-blue-200 dark:border-blue-800 text-[11px] text-blue-900 dark:text-blue-300">
+                <strong>Pro-Tip:</strong> Standard LinkedIn connection notes allow a strict maximum of 300 characters without Premium. Keep it focused on mutual alignment!
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-8 space-y-4">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                  <h4 className="text-sm font-black text-slate-900 dark:text-white">
+                    Personalized Outreach Message Draft
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Tailored for {recipientName} at {companyName}
+                  </p>
+                </div>
+                <button
+                  onClick={() => handleCopy(getOutreachMessage(), 'outreach-copy')}
+                  className="flex items-center space-x-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black cursor-pointer shadow-sm"
+                >
+                  {copiedKey === 'outreach-copy' ? <Check className="w-3.5 h-3.5 text-white" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedKey === 'outreach-copy' ? 'Copied Message' : 'Copy Message'}</span>
+                </button>
+              </div>
+
+              <div className="p-5 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium whitespace-pre-wrap leading-relaxed text-slate-800 dark:text-slate-200">
+                {getOutreachMessage()}
+              </div>
+
+              {/* Character Limit Badge */}
+              <div className="flex items-center justify-between text-xs text-slate-500">
+                <span>
+                  {outreachType === 'connection-note' ? 'LinkedIn Connection Note Limit' : 'Estimated message length'}
+                </span>
+                <span className={`font-mono font-bold ${
+                  outreachType === 'connection-note' && getOutreachMessage().length > 300
+                    ? 'text-rose-600 dark:text-rose-400'
+                    : 'text-emerald-600 dark:text-emerald-400'
+                }`}>
+                  {getOutreachMessage().length}{outreachType === 'connection-note' ? '/300 chars' : ' chars'}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };
-
