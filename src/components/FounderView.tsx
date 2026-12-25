@@ -67,7 +67,7 @@ export const FounderView: React.FC<FounderViewProps> = ({
   onNavigateTab,
 }) => {
   const returnPageName = TAB_NAME_MAP[returnTo] || 'Previous Page';
-  const founderImageUrl = "https://i.postimg.cc/Z5G0BnZL/Generated-Image-September-14-2025-8-37AM-090126.png";
+  const founderImageUrl = "/assets/aistudio/image_2d0c0814.png";
 
   const coreInnovations = [
     {

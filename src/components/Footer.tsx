@@ -54,9 +54,8 @@ export const Footer: React.FC<FooterProps> = ({
                 >
                   <div className="w-12 h-12 rounded-xl overflow-hidden border-2 border-emerald-600/60 shadow-sm shrink-0 bg-slate-100 dark:bg-slate-800 group-hover:scale-105 transition-transform">
                     <img
-                      src="https://i.postimg.cc/Z5G0BnZL/Generated-Image-September-14-2025-8-37AM-090126.png"
+                      src="/assets/aistudio/image_2d0c0814.png"
                       alt="Siddartha Jamandla"
-                      referrerPolicy="no-referrer"
                       className="w-full h-full object-cover object-top"
                     />
                   </div>

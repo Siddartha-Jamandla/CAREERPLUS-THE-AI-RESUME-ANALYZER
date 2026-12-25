@@ -180,21 +180,21 @@ export const InterviewerAssessmentView: React.FC<InterviewerAssessmentViewProps>
       {/* Tab 1: Hiring Debrief & Rubric */}
       {activeTab === 'decision' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-            <div className="flex items-center space-x-2 border-b border-slate-100 pb-3">
-              <FileText className="w-5 h-5 text-blue-600" />
-              <h3 className="font-bold text-slate-900 text-base">Executive Rationale & Assessment Narrative</h3>
+          <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-4">
+            <div className="flex items-center space-x-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <FileText className="w-5 h-5 text-blue-600 dark:text-emerald-400" />
+              <h3 className="font-bold text-slate-900 dark:text-white text-base">Executive Rationale &amp; Assessment Narrative</h3>
             </div>
-            <p className="text-slate-700 text-sm leading-relaxed whitespace-pre-line bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+            <p className="text-slate-700 dark:text-slate-200 text-sm leading-relaxed whitespace-pre-line bg-slate-50 dark:bg-slate-800 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700">
               {report.recommendationRationale}
             </p>
 
             <div className="pt-2">
-              <h4 className="font-bold text-slate-900 text-sm mb-3">Key Candidate Strengths Noted by Committee</h4>
+              <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-3">Key Candidate Strengths Noted by Committee</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {analysis.extractedDetails.topStrengths.map((strength, idx) => (
-                  <div key={idx} className="flex items-center space-x-2 bg-emerald-50 text-emerald-800 border border-emerald-100 p-2.5 rounded-lg text-xs font-medium">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div key={idx} className="flex items-center space-x-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-800 p-2.5 rounded-lg text-xs font-medium">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span>{strength}</span>
                   </div>
                 ))}
@@ -202,10 +202,10 @@ export const InterviewerAssessmentView: React.FC<InterviewerAssessmentViewProps>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-            <div className="flex items-center space-x-2 border-b border-slate-100 pb-3">
-              <Award className="w-5 h-5 text-blue-600" />
-              <h3 className="font-bold text-slate-900 text-base">Competency Scorecard</h3>
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-4">
+            <div className="flex items-center space-x-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <Award className="w-5 h-5 text-blue-600 dark:text-emerald-400" />
+              <h3 className="font-bold text-slate-900 dark:text-white text-base">Competency Scorecard</h3>
             </div>
 
             <div className="space-y-3.5">
@@ -217,13 +217,13 @@ export const InterviewerAssessmentView: React.FC<InterviewerAssessmentViewProps>
                 { label: 'Cultural Fit & Agility', score: report.competencyRubric.cultureFitAgility },
               ].map((item, idx) => (
                 <div key={idx} className="space-y-1">
-                  <div className="flex justify-between text-xs font-bold text-slate-700">
+                  <div className="flex justify-between text-xs font-bold text-slate-700 dark:text-slate-200">
                     <span>{item.label}</span>
-                    <span className="text-blue-600">{item.score}/10</span>
+                    <span className="text-blue-600 dark:text-emerald-400">{item.score}/10</span>
                   </div>
-                  <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                  <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
                     <div
-                      className="bg-blue-600 h-full rounded-full transition-all duration-500"
+                      className="bg-emerald-600 h-full rounded-full transition-all duration-500"
                       style={{ width: `${item.score * 10}%` }}
                     />
                   </div>

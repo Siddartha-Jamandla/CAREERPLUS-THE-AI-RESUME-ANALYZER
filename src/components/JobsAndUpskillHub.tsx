@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { ResumeAnalysisResult, JobOpening, FreeCourse, UpskillRoadmapSkill, PortfolioProjectIdea, InternshipOpening } from '../types';
 import { DEFAULT_SAMPLE_ANALYSIS } from '../utils/defaultAnalysis';
+import { formatDurationWithUnit } from '../utils/helpers';
 
 interface JobsAndUpskillHubProps {
   analysis: ResumeAnalysisResult;
@@ -69,9 +70,18 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
     return matchesDiff && matchesQuery;
   });
 
-  const internshipsList: InternshipOpening[] = (analysis.recommendedInternships && analysis.recommendedInternships.length > 0)
+  const rawInternships: InternshipOpening[] = (analysis.recommendedInternships && analysis.recommendedInternships.length > 0)
     ? analysis.recommendedInternships
     : (DEFAULT_SAMPLE_ANALYSIS.recommendedInternships || []);
+
+  const internshipsList: InternshipOpening[] = Array.from(
+    new Map(
+      rawInternships.map((item) => [
+        `${(item.companyName || '').trim().toLowerCase()}__${(item.roleTitle || '').trim().toLowerCase()}`,
+        item,
+      ])
+    ).values()
+  );
 
   const filteredInternships = internshipsList.filter(i => {
     const matchesType = internshipTypeFilter === 'All' || (i.workType || '').toLowerCase() === internshipTypeFilter.toLowerCase();
@@ -84,7 +94,7 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
     return matchesType && matchesQuery;
   });
 
-  const jobsList: JobOpening[] = (analysis.recommendedJobs && analysis.recommendedJobs.length > 0) ? analysis.recommendedJobs : [
+  const rawJobsList: JobOpening[] = (analysis.recommendedJobs && analysis.recommendedJobs.length > 0) ? analysis.recommendedJobs : [
     {
       jobTitle: `${targetRole}`,
       companyName: "Google",
@@ -306,6 +316,15 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
       applyUrl: `https://www.google.com/about/careers/applications/jobs/results/?q=${encodeURIComponent(targetRole)}`
     }
   ];
+
+  const jobsList: JobOpening[] = Array.from(
+    new Map(
+      rawJobsList.map((job) => [
+        `${(job.companyName || '').trim().toLowerCase()}__${(job.jobTitle || '').trim().toLowerCase()}`,
+        job,
+      ])
+    ).values()
+  );
 
   const coursesList: FreeCourse[] = (analysis.freeCoursesWithCertificates && analysis.freeCoursesWithCertificates.length > 0) ? analysis.freeCoursesWithCertificates : [
     {
@@ -706,7 +725,7 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
                       </span>
                       <span className="text-xs font-bold text-slate-500 flex items-center space-x-1">
                         <Clock className="w-3.5 h-3.5" />
-                        <span>Est: {proj.estimatedHours}</span>
+                        <span>Est: {formatDurationWithUnit(proj.estimatedHours, 'Hours')}</span>
                       </span>
                     </div>
 

@@ -1290,6 +1290,13 @@ function ensureMinimumTenItems(resultData: any, targetRole?: string, industry?: 
     missingSkills
   );
 
+  // Helper to ensure numeric durations always carry units
+  const ensureDurationUnit = (val: any, unit: string = 'Hours') => {
+    const str = String(val || '').trim();
+    if (!str) return `TBD`;
+    return /[a-zA-Z]/.test(str) ? str : `${str} ${unit}`;
+  };
+
   // 1. Ensure at least 10 portfolioProjectIdeas specifically tailored to candidate domain
   if (!Array.isArray(resultData.portfolioProjectIdeas) || resultData.portfolioProjectIdeas.length < 10) {
     const existingTitles = new Set((resultData.portfolioProjectIdeas || []).map((p: any) => (p.title || '').toLowerCase()));
@@ -1298,19 +1305,43 @@ function ensureMinimumTenItems(resultData: any, targetRole?: string, industry?: 
     const candidateProjects = [...missingDomainProjects, ...missingFallbackProjects];
     resultData.portfolioProjectIdeas = [...(resultData.portfolioProjectIdeas || []), ...candidateProjects].slice(0, 10);
   }
+  resultData.portfolioProjectIdeas = (resultData.portfolioProjectIdeas || []).map((p: any) => ({
+    ...p,
+    estimatedHours: ensureDurationUnit(p.estimatedHours, 'Hours'),
+  }));
 
-  // 2. Ensure at least 10 recommendedJobs
-  if (!Array.isArray(resultData.recommendedJobs) || resultData.recommendedJobs.length < 10) {
-    const existingJobTitles = new Set((resultData.recommendedJobs || []).map((j: any) => `${j.companyName}-${j.jobTitle}`.toLowerCase()));
-    const missingJobs = (fallback.recommendedJobs || []).filter((j: any) => !existingJobTitles.has(`${j.companyName}-${j.jobTitle}`.toLowerCase()));
-    resultData.recommendedJobs = [...(resultData.recommendedJobs || []), ...missingJobs].slice(0, 12);
+  // 2. Deduplicate and ensure recommendedJobs has unique listings
+  const dedupeJobs = (arr: any[]) => {
+    const seen = new Set<string>();
+    return (arr || []).filter((j: any) => {
+      const k = `${(j.companyName || '').trim().toLowerCase()}__${(j.jobTitle || '').trim().toLowerCase()}`;
+      if (!k || k === '__' || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  };
+  resultData.recommendedJobs = dedupeJobs(resultData.recommendedJobs || []);
+  if (resultData.recommendedJobs.length < 10) {
+    const existingJobKeys = new Set(resultData.recommendedJobs.map((j: any) => `${(j.companyName || '').trim().toLowerCase()}__${(j.jobTitle || '').trim().toLowerCase()}`));
+    const missingJobs = dedupeJobs(fallback.recommendedJobs || []).filter((j: any) => !existingJobKeys.has(`${(j.companyName || '').trim().toLowerCase()}__${(j.jobTitle || '').trim().toLowerCase()}`));
+    resultData.recommendedJobs = [...resultData.recommendedJobs, ...missingJobs].slice(0, 12);
   }
 
-  // 2.5. Ensure at least 10 recommendedInternships
-  if (!Array.isArray(resultData.recommendedInternships) || resultData.recommendedInternships.length < 10) {
-    const existingInternshipTitles = new Set((resultData.recommendedInternships || []).map((i: any) => `${i.companyName}-${i.roleTitle}`.toLowerCase()));
-    const missingInternships = (fallback.recommendedInternships || []).filter((i: any) => !existingInternshipTitles.has(`${i.companyName}-${i.roleTitle}`.toLowerCase()));
-    resultData.recommendedInternships = [...(resultData.recommendedInternships || []), ...missingInternships].slice(0, 12);
+  // 2.5. Deduplicate and ensure recommendedInternships has unique listings
+  const dedupeInternships = (arr: any[]) => {
+    const seen = new Set<string>();
+    return (arr || []).filter((i: any) => {
+      const k = `${(i.companyName || '').trim().toLowerCase()}__${(i.roleTitle || '').trim().toLowerCase()}`;
+      if (!k || k === '__' || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  };
+  resultData.recommendedInternships = dedupeInternships(resultData.recommendedInternships || []);
+  if (resultData.recommendedInternships.length < 10) {
+    const existingInternKeys = new Set(resultData.recommendedInternships.map((i: any) => `${(i.companyName || '').trim().toLowerCase()}__${(i.roleTitle || '').trim().toLowerCase()}`));
+    const missingInternships = dedupeInternships(fallback.recommendedInternships || []).filter((i: any) => !existingInternKeys.has(`${(i.companyName || '').trim().toLowerCase()}__${(i.roleTitle || '').trim().toLowerCase()}`));
+    resultData.recommendedInternships = [...resultData.recommendedInternships, ...missingInternships].slice(0, 12);
   }
 
   // 3. Ensure at least 10 freeCoursesWithCertificates
@@ -1327,28 +1358,30 @@ function ensureMinimumTenItems(resultData: any, targetRole?: string, industry?: 
     resultData.skillUpskillRoadmaps = [...(resultData.skillUpskillRoadmaps || []), ...missingRoadmaps].slice(0, 12);
   }
 
-  // 5. Ensure skillGapAnalysis has at least 10 missingCriticalSkills, matchingSkills, and learningRoadmap
+  // 5. Ensure skillGapAnalysis is accurate — NEVER pad matchingSkills with skills not in the user's resume
   if (!resultData.skillGapAnalysis) {
-    resultData.skillGapAnalysis = fallback.skillGapAnalysis;
+    resultData.skillGapAnalysis = {
+      missingCriticalSkills: fallback.skillGapAnalysis?.missingCriticalSkills || [],
+      matchingSkills: [],
+      learningRoadmap: fallback.skillGapAnalysis?.learningRoadmap || [],
+    };
   } else {
-    // Missing critical skills
-    if (!Array.isArray(resultData.skillGapAnalysis.missingCriticalSkills) || resultData.skillGapAnalysis.missingCriticalSkills.length < 10) {
-      const existingMissing = new Set((resultData.skillGapAnalysis.missingCriticalSkills || []).map((m: any) => (m.skill || '').toLowerCase()));
-      const fallbackMissing = (fallback.skillGapAnalysis?.missingCriticalSkills || []).filter((m: any) => !existingMissing.has((m.skill || '').toLowerCase()));
-      resultData.skillGapAnalysis.missingCriticalSkills = [...(resultData.skillGapAnalysis.missingCriticalSkills || []), ...fallbackMissing].slice(0, 10);
+    if (!Array.isArray(resultData.skillGapAnalysis.missingCriticalSkills)) {
+      resultData.skillGapAnalysis.missingCriticalSkills = [];
     }
-    // Matching skills
-    if (!Array.isArray(resultData.skillGapAnalysis.matchingSkills) || resultData.skillGapAnalysis.matchingSkills.length < 10) {
-      const existingMatching = new Set((resultData.skillGapAnalysis.matchingSkills || []).map((m: any) => (m.skill || '').toLowerCase()));
-      const fallbackMatching = (fallback.skillGapAnalysis?.matchingSkills || []).filter((m: any) => !existingMatching.has((m.skill || '').toLowerCase()));
-      resultData.skillGapAnalysis.matchingSkills = [...(resultData.skillGapAnalysis.matchingSkills || []), ...fallbackMatching].slice(0, 10);
+    if (!Array.isArray(resultData.skillGapAnalysis.matchingSkills)) {
+      resultData.skillGapAnalysis.matchingSkills = [];
     }
     // Learning roadmap
-    if (!Array.isArray(resultData.skillGapAnalysis.learningRoadmap) || resultData.skillGapAnalysis.learningRoadmap.length < 10) {
+    if (!Array.isArray(resultData.skillGapAnalysis.learningRoadmap) || resultData.skillGapAnalysis.learningRoadmap.length < 6) {
       const existingRoadmap = new Set((resultData.skillGapAnalysis.learningRoadmap || []).map((r: any) => (r.title || '').toLowerCase()));
       const fallbackRoadmap = (fallback.skillGapAnalysis?.learningRoadmap || []).filter((r: any) => !existingRoadmap.has((r.title || '').toLowerCase()));
       resultData.skillGapAnalysis.learningRoadmap = [...(resultData.skillGapAnalysis.learningRoadmap || []), ...fallbackRoadmap].slice(0, 10);
     }
+    resultData.skillGapAnalysis.learningRoadmap = (resultData.skillGapAnalysis.learningRoadmap || []).map((r: any) => ({
+      ...r,
+      estimatedTime: ensureDurationUnit(r.estimatedTime, 'Weeks'),
+    }));
   }
 
   // 6. Ensure tailoredInterviewQuestions has at least 10 items
@@ -1500,7 +1533,7 @@ async function startServer() {
       userId: 'usr_admin_001',
       userName: 'Siddartha Jamandla',
       userEmail: 'jamandlasiddartha@gmail.com',
-      userAvatar: 'https://ui-avatars.com/api/?name=Siddartha+Jamandla&background=2563eb&color=ffffff&bold=true&size=256',
+      userAvatar: '/assets/aistudio/image_2d0c0814.png',
       ipAddress: '127.0.0.1',
       deviceType: 'Desktop',
       browser: 'Chrome',
@@ -1721,6 +1754,12 @@ Every single analysis output (portfolio projects, project areas, recommended job
 - For recommendedInternships: Generate 10-12 tailored, genuine, active internship & co-op opportunities (e.g., Google, Microsoft, Meta, Apple, Amazon, Stripe, OpenAI, Datadog, IBM, Uber, Bloomberg, GitHub, etc.) with accurate stipends/salaries ($45-$85/hr or $6,000-$12,000/mo), durations (Summer/Fall/Spring), eligibility criteria, remote/hybrid work types, direct apply links, and attractive perks (such as PPO conversion pathways, 1-on-1 mentorship, housing stipends).
 - For freeCoursesWithCertificates: Recommend 10-12 top-tier 100% free certificate courses (Coursera, freeCodeCamp, edX, Harvard CS50, Google Career Certificates) directly bridging their specific missing critical skills.
 - For tailoredInterviewQuestions: Formulate realistic questions directly probing their specific resume background, tech stack, and missing skill gaps.
+- STRICT HONESTY & GRAMMAR RULES:
+  1. NEVER invent, fabricate, or claim skills, tools, employers, certifications, or metrics that are NOT present in the candidate's resume. Only list skills genuinely found in the resume inside detectedSkills and matchingSkills.
+  2. For bulletPointEnhancements or suggested project bullets, DO NOT invent fake percentages/numbers. Use clearly bracketed placeholders like "[X%]" or "[N users]" when suggesting metrics, and label suggestions so the candidate knows to add them only if true.
+  3. NEVER call an intern, student, fresher, or entry-level candidate "senior-level" or "executive". Match all tone and role level wording to the candidate's actual resume level.
+  4. Write grammatically natural experience tenure (e.g., "Student / Fresher" or "Entry-level (academic & project experience)", NEVER "0 years of hands-on experience").
+  5. Always include explicit time units on all project durations and roadmap estimates (e.g., "15-20 Hours", "2 Weeks", "10 Days").
 - Be objective, rigorous, and practical. Scores must be mathematically sound (do not over-inflate).`;
 
       const promptText = `
@@ -3439,7 +3478,7 @@ Return a comprehensive JSON portfolio structure with:
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Portfolio Not Found - CAREER PLUS+</title>
+  <title>Portfolio Not Found - CareerPlus+</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-6 text-center font-sans">
@@ -3464,7 +3503,7 @@ Return a comprehensive JSON portfolio structure with:
       const { messages, context } = req.body;
       const ai = getGeminiClient();
 
-      const systemInstruction = `You are CareerPulse AI — an elite Global Executive Career Coach, Talent Advisory Director, and Senior Hiring Panel Interviewer with deep mastery across ALL industries and career domains worldwide.
+      const systemInstruction = `You are CareerPlus+ AI — an elite Global Executive Career Coach, Talent Advisory Director, and Senior Hiring Panel Interviewer with deep mastery across ALL industries and career domains worldwide.
 
 YOUR DOMAIN SCOPE (ALL-INCLUSIVE WORLDWIDE):
 You possess exhaustive, up-to-date knowledge of EVERY industry, discipline, and profession across the globe, including but not limited to:
@@ -3555,6 +3594,9 @@ Always answer ANY career, job market, resume, portfolio, technical concept, lead
     skills?: string[];
     bio?: string;
     avatarUrl?: string;
+    linkedinUrl?: string;
+    githubUrl?: string;
+    phone?: string;
     isAdmin: boolean;
     usageCount?: number;
     createdAt: string;
@@ -3595,8 +3637,8 @@ Always answer ANY career, job market, resume, portfolio, technical concept, lead
       preferredLocation: 'Hyderabad, Telangana, India 500013',
       preferredSalary: '$120,000 - $180,000',
       skills: ['AIML Engineering', 'Machine Learning', 'Deep Learning', 'System Architecture', 'TypeScript', 'Node.js', 'Python'],
-      bio: 'AIML Engineering student from Hyderabad, Telangana, India 500013. Platform Owner & Super Admin managing CAREER PLUS+ AI ecosystem.',
-      avatarUrl: 'https://ui-avatars.com/api/?name=Siddartha+Jamandla&background=2563eb&color=ffffff&bold=true&size=256',
+      bio: 'AIML Engineering student from Hyderabad, Telangana, India 500013. Platform Owner & Super Admin managing CareerPlus+ AI ecosystem.',
+      avatarUrl: '/assets/aistudio/image_2d0c0814.png',
       isAdmin: true,
       createdAt: new Date(Date.now() - 30 * 86400000).toISOString(),
       lastLoginAt: new Date().toISOString(),
@@ -3757,7 +3799,13 @@ Always answer ANY career, job market, resume, portfolio, technical concept, lead
     lastDate: string; // YYYY-MM-DD
   }
   const dailyUsageDb = new Map<string, DailyUsageRecord>(); // key: userId or IP
-  let globalDailyLimit = 50; // Max AI usage requests per signed up user
+  const FREE_DAILY_LIMIT = 5;
+  let globalDailyLimit = FREE_DAILY_LIMIT; // Max free AI analyses per day for all free users (guests & standard accounts)
+
+  function getNextUtcMidnightIso(): string {
+    const now = new Date();
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString();
+  }
 
   function checkAndIncrementDailyUsage(req: express.Request, res: express.Response, cost: number = 1): boolean {
     const user = getUserByToken(req);
@@ -3772,8 +3820,7 @@ Always answer ANY career, job market, resume, portfolio, technical concept, lead
     const clientIp = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'guest_client';
     const key = user ? `usr_${user.id}` : `ip_${clientIp}`;
 
-    const guestLimit = 15;
-    const effectiveLimit = user ? globalDailyLimit : guestLimit;
+    const effectiveLimit = globalDailyLimit;
 
     // Reset daily count if date changed
     let record = dailyUsageDb.get(key);
@@ -3787,9 +3834,7 @@ Always answer ANY career, job market, resume, portfolio, technical concept, lead
     let currentCount = user ? (user.usageCount || 0) : record.count;
 
     if (currentCount >= effectiveLimit) {
-      const errMessage = user
-        ? `Your daily limit of ${effectiveLimit} AI credits has been reached.`
-        : `Your free guest trial limit of ${guestLimit} AI Resume Analyses is finished. Sign up now to unlock ${globalDailyLimit} credits!`;
+      const errMessage = `Your daily limit of ${effectiveLimit} free AI analyses has been reached. Please come back tomorrow.`;
 
       res.status(429).json({
         error: errMessage,
@@ -3823,8 +3868,7 @@ Always answer ANY career, job market, resume, portfolio, technical concept, lead
     const clientIp = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'guest_client';
     const key = user ? `usr_${user.id}` : `ip_${clientIp}`;
 
-    const guestLimit = 15;
-    const effectiveLimit = isAdminUser ? 999 : (user ? globalDailyLimit : guestLimit);
+    const effectiveLimit = isAdminUser ? 999 : globalDailyLimit;
 
     let record = dailyUsageDb.get(key);
     if (!record || record.lastDate !== today) {
@@ -3846,14 +3890,11 @@ Always answer ANY career, job market, resume, portfolio, technical concept, lead
       isAdmin: isAdminUser,
       isSignedUp: !!user,
       today,
-      serverPeakNotice: (limitReached || (effectiveLimit - count <= 1))
-        ? 'Server Peak Capacity Alert: Operating at peak capacity.'
-        : null,
-      message: limitReached 
-        ? (user 
-            ? `Your daily ${effectiveLimit} AI credits limit has been reached.` 
-            : `Your free guest trial of ${guestLimit} AI Resume Analyses is finished. Sign up now to unlock ${globalDailyLimit} credits!`) 
-        : `You have ${isAdminUser ? 'unlimited' : Math.max(0, effectiveLimit - count)} AI credits remaining.`
+      resetTime: getNextUtcMidnightIso(),
+      serverPeakNotice: null,
+      message: limitReached
+        ? `Your daily limit of ${effectiveLimit} free AI analyses has been reached. Please come back tomorrow.`
+        : `You have ${isAdminUser ? 'unlimited' : Math.max(0, effectiveLimit - count)} of ${effectiveLimit} free AI analyses remaining today.`
     });
   });
 
@@ -5106,7 +5147,7 @@ Always answer ANY career, job market, resume, portfolio, technical concept, lead
       rating: 5,
       featureTag: 'Cover Letter Builder',
       title: 'Generated tailored executive cover letters in seconds',
-      comment: 'Instead of spending hours tweaking cover letters for each enterprise application, CareerPulse customized my narrative perfectly to match key security compliance requirements.',
+      comment: 'Instead of spending hours tweaking cover letters for each enterprise application, CareerPlus+ customized my narrative perfectly to match key security compliance requirements.',
       companyLanded: 'Landed Cloud Security Lead',
       isVerified: true,
       helpfulCount: 24,

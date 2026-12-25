@@ -155,18 +155,18 @@ export const CareerPlusLogo: React.FC<CareerPlusLogoProps> = ({
   return (
     <div className={`inline-flex items-center shrink-0 ${className}`}>
       {responsiveIcon && (
-        <div className="flex sm:hidden items-center gap-1.5">
+        <div className="flex sm:hidden items-center gap-1.5 min-w-0">
           <img
             src={ICON_LOGO_SRC}
             alt="CareerPlus+"
-            className="w-9 h-9 rounded-xl object-contain bg-white p-0.5 border border-slate-200/80 shadow-xs"
+            className="w-8 h-8 rounded-lg object-contain bg-white p-0.5 border border-slate-200/80 shadow-xs shrink-0"
           />
           {showSubtitle && (
-            <div className="flex flex-col leading-none">
-              <span className="font-black text-sm tracking-tight text-[#012758] dark:text-white">
+            <div className="flex flex-col leading-none min-w-0">
+              <span className="font-black text-[13px] tracking-tight text-[#012758] dark:text-white whitespace-nowrap">
                 Career<span className="text-emerald-600 dark:text-emerald-400">Plus+</span>
               </span>
-              <span className="text-[7.5px] font-extrabold uppercase tracking-[0.16em] text-slate-600 dark:text-emerald-300 mt-0.5">
+              <span className="text-[6.5px] font-extrabold uppercase tracking-[0.12em] text-slate-600 dark:text-emerald-300 mt-0.5 whitespace-nowrap">
                 AI Resume Analyzer
               </span>
             </div>

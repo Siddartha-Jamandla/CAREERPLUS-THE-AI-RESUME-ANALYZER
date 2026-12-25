@@ -73,16 +73,28 @@ export const Header: React.FC<HeaderProps> = ({
 
   const isAdmin = currentUser?.isAdmin || currentUser?.email.toLowerCase() === 'jamandlasiddartha@gmail.com';
 
-  // Close dropdowns on outside click
+  // Close dropdowns and mobile drawer on outside click or Escape key
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(event.target as Node)) {
         setActiveDropdown(null);
         setUserDropdownOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActiveDropdown(null);
+        setUserDropdownOpen(false);
+        setMobileMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   const primaryNav = [
@@ -136,8 +148,8 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-xs transition-colors duration-200" ref={navRef}>
       {/* Centered container with clean 1024px maximum width */}
-      <div className="max-w-5xl mx-auto px-3 sm:px-4 lg:px-6">
-        <div className="flex items-center justify-between h-16 gap-2">
+      <div className="max-w-5xl mx-auto px-2.5 sm:px-4 lg:px-6">
+        <div className="flex items-center justify-between h-16 gap-1.5 sm:gap-2 min-w-0">
           
           {/* Logo & Direct Home Link - Always routes to fresh AI Resume Analyzer Home */}
           <button
@@ -155,7 +167,7 @@ export const Header: React.FC<HeaderProps> = ({
             }}
             title="CareerPlus+ AI Resume Analyzer Home"
             aria-label="CareerPlus+ AI Resume Analyzer Home"
-            className="flex items-center space-x-1.5 text-left p-0.5 rounded-xl transition-all transform hover:scale-[1.01] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-emerald-600/40 cursor-pointer group shrink-0"
+            className="flex items-center space-x-1 text-left p-0.5 rounded-xl transition-all transform hover:scale-[1.01] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-emerald-600/40 cursor-pointer group shrink-0 min-w-0"
           >
             <CareerPlusLogo variant="main" size="sm" responsiveIcon={true} showSubtitle={true} />
           </button>
@@ -370,13 +382,15 @@ export const Header: React.FC<HeaderProps> = ({
           </nav>
 
           {/* RIGHT ACTION CONTROLS */}
-          <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+          <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
             {/* DARK / LIGHT MODE TOGGLE */}
             {onToggleDarkMode && (
               <button
+                type="button"
                 onClick={onToggleDarkMode}
+                aria-label={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                 title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                className="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 rounded-lg transition-all cursor-pointer border border-slate-200 dark:border-slate-700 shadow-xs flex items-center justify-center"
+                className="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 rounded-lg transition-all cursor-pointer border border-slate-200 dark:border-slate-700 shadow-xs flex items-center justify-center shrink-0"
               >
                 {isDarkMode ? <Sun className="w-4 h-4 text-amber-400 fill-amber-300" /> : <Moon className="w-4 h-4 text-slate-700" />}
               </button>
@@ -384,9 +398,11 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* DAILY AI USAGE BADGE */}
             <button
+              type="button"
               onClick={onOpenDailyLimitModal}
-              title={isAdmin ? 'Super Admin: Unlimited Access' : limitReached ? 'Daily Limit Finished' : `${dailyLimit - usageCount} AI Uses Left Today`}
-              className={`flex items-center space-x-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer border ${
+              title={isAdmin ? 'Super Admin: Unlimited Access' : limitReached ? 'Daily Limit Finished' : `${Math.max(0, dailyLimit - usageCount)} of ${dailyLimit} Free Analyses Left Today`}
+              aria-label={`Daily usage: ${isAdmin ? 'unlimited' : `${usageCount} of ${dailyLimit}`}`}
+              className={`flex items-center space-x-1 px-1.5 sm:px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer border whitespace-nowrap shrink-0 ${
                 isAdmin
                   ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-800'
                   : limitReached
@@ -394,7 +410,7 @@ export const Header: React.FC<HeaderProps> = ({
                   : 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
               }`}
             >
-              <Zap className={`w-3 h-3 ${isAdmin ? 'text-amber-600 fill-amber-400' : limitReached ? 'text-red-600 fill-red-400' : 'text-blue-600 fill-blue-300'}`} />
+              <Zap className={`w-3 h-3 shrink-0 ${isAdmin ? 'text-amber-600 fill-amber-400' : limitReached ? 'text-red-600 fill-red-400' : 'text-blue-600 fill-blue-300'}`} />
               <span>{isAdmin ? '∞' : `${usageCount}/${dailyLimit}`}</span>
             </button>
 
@@ -459,19 +475,23 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             ) : (
               <button
+                type="button"
                 onClick={onOpenAuthModal}
-                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-all shadow-xs flex items-center space-x-1 cursor-pointer"
+                aria-label="Sign In"
+                className="px-2 sm:px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-all shadow-xs flex items-center space-x-1 cursor-pointer shrink-0 whitespace-nowrap"
               >
-                <User className="w-3.5 h-3.5" />
+                <User className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">Sign In</span>
               </button>
             )}
 
             {/* MOBILE MENU TOGGLE BUTTON */}
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-1.5 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+              className="lg:hidden p-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer shrink-0"
               aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -480,7 +500,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* MOBILE SLIDE-OUT MENU DRAWER */}
         {mobileMenuOpen && (
-          <div className="lg:hidden py-4 border-t border-slate-100 dark:border-slate-800 space-y-4 animate-in slide-in-from-top-2 duration-200">
+          <div className="lg:hidden py-4 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-slate-100 dark:border-slate-800 space-y-4 animate-in slide-in-from-top-2 duration-200">
             {/* Primary Mobile Links */}
             <div className="grid grid-cols-2 gap-2 text-xs font-bold">
               {primaryNav.map((item) => {

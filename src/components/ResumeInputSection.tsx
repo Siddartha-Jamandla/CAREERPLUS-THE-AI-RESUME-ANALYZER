@@ -26,7 +26,10 @@ import {
   Trash2,
   Clock,
   Cpu,
-  Flame
+  Flame,
+  Lock,
+  ChevronDown,
+  HelpCircle
 } from 'lucide-react';
 import { SAMPLE_RESUMES } from '../data/sampleResumes';
 import { INDUSTRY_CATEGORIES, ALL_INDUSTRY_SECTORS } from '../data/industrySectors';
@@ -39,6 +42,8 @@ interface ResumeInputSectionProps {
   isLoading: boolean;
   errorMessage: string | null;
   initialInput?: ResumeAnalysisInput | null;
+  onOpenPrivacy?: () => void;
+  dailyLimit?: number;
 }
 
 export const ResumeInputSection: React.FC<ResumeInputSectionProps> = ({
@@ -46,7 +51,10 @@ export const ResumeInputSection: React.FC<ResumeInputSectionProps> = ({
   isLoading,
   errorMessage,
   initialInput,
+  onOpenPrivacy,
+  dailyLimit = 5,
 }) => {
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   // Load initial cached values from sessionStorage or initialInput
   const getSavedState = () => {
     try {
@@ -531,6 +539,23 @@ export const ResumeInputSection: React.FC<ResumeInputSectionProps> = ({
               />
             </div>
           )}
+
+          {/* Clear Privacy Note near Resume Upload */}
+          <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 text-xs text-slate-700 dark:text-slate-200">
+            <Lock className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              <strong className="text-slate-900 dark:text-white">Privacy Guarantee:</strong> Your resume text is used solely to generate your ATS match score, skill-gap comparison, and personalized feedback. <strong>We never sell, rent, or share your resume data with recruiters or third parties.</strong>{' '}
+              {onOpenPrivacy && (
+                <button
+                  type="button"
+                  onClick={onOpenPrivacy}
+                  className="font-bold text-emerald-700 dark:text-emerald-300 underline hover:opacity-80 cursor-pointer"
+                >
+                  Read Privacy Policy
+                </button>
+              )}
+            </p>
+          </div>
         </div>
 
         {/* Step 2: Target Parameters */}
@@ -761,6 +786,72 @@ export const ResumeInputSection: React.FC<ResumeInputSectionProps> = ({
         </div>
       </div>
 
+      {/* 6. FREQUENTLY ASKED QUESTIONS (FAQ) */}
+      <section className="space-y-4 pt-6" aria-labelledby="faq-heading">
+        <div className="text-center space-y-1">
+          <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+            <HelpCircle className="w-4 h-4" />
+            <span>FAQ</span>
+          </div>
+          <h2 id="faq-heading" className="text-xl font-black text-slate-900 dark:text-white">
+            Frequently Asked Questions
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Quick answers about how CareerPlus+ AI Resume Analyzer works
+          </p>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden shadow-xs">
+          {[
+            {
+              q: 'How many free analyses do I get per day?',
+              a: `Every user — guest or signed-in — gets ${dailyLimit} free AI resume analyses per day, resetting automatically each day. Creating a free account lets you save your analysis history and sync your portfolio.`,
+            },
+            {
+              q: 'What happens to my resume data? Do you sell it?',
+              a: 'Your resume content is used only to analyze your fit against your target job description and generate improvement suggestions. We never sell, rent, or trade your personal information or resume data to third parties or advertisers.',
+            },
+            {
+              q: 'Will CareerPlus+ invent skills or fake metrics on my resume?',
+              a: 'No. Your Matched Skills only show skills found in your resume. Any suggested bullet rewrites, project ideas, or missing keywords are clearly labeled as suggestions — add them only if they accurately reflect your real experience.',
+            },
+            {
+              q: 'Which file formats are supported?',
+              a: 'You can upload PDF, DOCX, or TXT files up to 10MB, or paste your raw resume text directly into the editor.',
+            },
+            {
+              q: 'How does the resume vs. job description matching work?',
+              a: 'We compare your resume skills, projects, and phrasing against your target role and optional job description to produce an ATS score, a Matched vs. Missing Skills breakdown, and a structured Keyword Match Table.',
+            },
+          ].map((item, idx) => {
+            const isOpen = openFaqIdx === idx;
+            return (
+              <div key={idx}>
+                <button
+                  type="button"
+                  onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                  aria-expanded={isOpen}
+                  className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left text-sm font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+                >
+                  <span>{item.q}</span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 transition-transform ${
+                      isOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="px-5 pb-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {item.a}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
     </div>
   );
 };
+

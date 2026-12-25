@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FileText, Download, Copy, Check, Sparkles, Plus, Trash2, Edit3, Save, Eye, Layout, ShieldCheck, Award } from 'lucide-react';
 import { ResumeAnalysisResult } from '../types';
+import { formatExperiencePhrase, isInternOrEntryLevel } from '../utils/helpers';
 import { CareerPlusLogo } from './CareerPlusLogo';
 
 interface InteractiveResumeEditorProps {
@@ -75,15 +76,27 @@ export const InteractiveResumeEditor: React.FC<InteractiveResumeEditorProps> = (
 }) => {
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateType>('modern');
 
-  const [candidateName, setCandidateName] = useState<string>(analysis.extractedDetails.candidateName || 'John Doe');
+  const isEntryOrIntern = isInternOrEntryLevel(
+    analysis.extractedDetails.currentRole || targetRole,
+    analysis.extractedDetails.yearsExperience
+  );
+  const expPhrase = formatExperiencePhrase(
+    analysis.extractedDetails.yearsExperience,
+    analysis.extractedDetails.currentRole || targetRole
+  );
+  const detectedTopSkills = (analysis.extractedDetails.detectedSkills || []).slice(0, 4);
+
+  const [candidateName, setCandidateName] = useState<string>(analysis.extractedDetails.candidateName || 'Candidate Name');
   const [currentRoleTitle, setCurrentRoleTitle] = useState<string>(analysis.extractedDetails.currentRole || targetRole);
   const [executiveSummary, setExecutiveSummary] = useState<string>(
-    `Results-driven ${analysis.extractedDetails.currentRole || 'professional'} with ${analysis.extractedDetails.yearsExperience} of hands-on experience in ${analysis.extractedDetails.detectedSkills.slice(0, 4).join(', ')}. Seeking to leverage core technical competencies for the ${targetRole} position.`
+    `${isEntryOrIntern ? 'Motivated' : 'Results-driven'} ${analysis.extractedDetails.currentRole || 'candidate'} with ${expPhrase}${
+      detectedTopSkills.length > 0 ? ` in ${detectedTopSkills.join(', ')}` : ''
+    }. Seeking to contribute to the ${targetRole} role.`
   );
   
+  // Only pre-populate skills actually detected in the user's resume (never auto-add missing skills).
   const [skillsList, setSkillsList] = useState<string[]>([
-    ...analysis.extractedDetails.detectedSkills,
-    ...analysis.skillGapAnalysis.missingCriticalSkills.map(s => s.skill)
+    ...(analysis.extractedDetails.detectedSkills || []),
   ]);
   const [newSkillInput, setNewSkillInput] = useState<string>('');
 

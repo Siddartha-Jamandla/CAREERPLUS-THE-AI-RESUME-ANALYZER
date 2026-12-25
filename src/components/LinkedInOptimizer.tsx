@@ -190,20 +190,31 @@ export const LinkedInOptimizer: React.FC<LinkedInOptimizerProps> = ({
     window.open(url, '_blank');
   };
 
-  // Predefined Outreach templates dynamic to candidateName and role
+  // Predefined Outreach templates dynamic to candidateName, actual detected skills, and role level
   const getOutreachMessage = () => {
+    const skills = (analysis?.extractedDetails?.detectedSkills || []).slice(0, 3);
+    const skillsClause = skills.length > 0 ? ` with experience in ${skills.join(', ')}` : '';
+    const roleLower = `${candidateRole} ${analysis?.extractedDetails?.yearsExperience || ''}`.toLowerCase();
+    const isEntry =
+      roleLower.includes('intern') ||
+      roleLower.includes('student') ||
+      roleLower.includes('fresher') ||
+      roleLower.includes('entry') ||
+      /\b0(\.\d+)?\s*(yr|year)/.test(roleLower);
+    const levelPhrase = isEntry ? 'intern/entry-level candidates' : 'candidates for this role';
+
     switch (outreachType) {
       case 'connection-note': {
         // LinkedIn connection notes are strictly limited to 300 characters
-        const text = `Hi ${recipientName}, I noticed your leadership on ${companyName}'s engineering team. As a ${candidateRole} scaling high-throughput distributed systems, I'd love to connect and follow your team's technical journey!`;
+        const text = `Hi ${recipientName}, I noticed your work on ${companyName}'s team. As a ${candidateRole}${skillsClause}, I'd love to connect and follow your team's updates!`;
         return text.slice(0, 300);
       }
       case 'recruiter-pitch':
-        return `Hi ${recipientName},\n\nI hope you're having a great week. I noticed you lead technical talent acquisition for engineering roles at ${companyName}.\n\nI'm a ${candidateRole} with hands-on experience building low-latency microservices, cloud pipelines, and AI systems. I've followed ${companyName}'s recent developments and would love to introduce myself if you are exploring senior engineering candidates.\n\nLooking forward to connecting!\n\nBest regards,\n${candidateName}\n${linkedinUrl}`;
+        return `Hi ${recipientName},\n\nI hope you're having a great week. I noticed you hire for ${candidateRole} opportunities at ${companyName}.\n\nI'm a ${candidateRole}${skillsClause}. I've followed ${companyName}'s work and would love to introduce myself if you are considering ${levelPhrase}.\n\n(Note: Draft suggestion — edit to match your real experience.)\n\nBest regards,\n${candidateName}\n${linkedinUrl}`;
       case 'hiring-manager':
-        return `Hi ${recipientName},\n\nI recently read about ${companyName}'s work on scalable architecture. As a ${candidateRole}, I specialize in optimizing high-concurrency systems, reducing query latency, and building resilient APIs.\n\nI would value 10 minutes to learn more about the technical challenges your team is tackling this quarter and see if my background might be a strong fit for your roadmap.\n\nBest regards,\n${candidateName}\n${linkedinUrl}`;
+        return `Hi ${recipientName},\n\nI recently learned about ${companyName}'s work. As a ${candidateRole}${skillsClause}, I'm very interested in how your team approaches upcoming projects.\n\nI would appreciate 10 minutes to learn more about what your team is prioritizing and see if my background could be a fit.\n\n(Note: Draft suggestion — edit to match your real experience.)\n\nBest regards,\n${candidateName}\n${linkedinUrl}`;
       case 'recommendation':
-        return `Hi ${recipientName},\n\nHope you are doing well! I truly enjoyed our time collaborating together. I am currently refreshing my LinkedIn profile to reflect my recent work as a ${candidateRole}, and I was wondering if you would be open to writing a brief 2-3 sentence recommendation highlighting our technical collaboration?\n\nI'd be more than happy to return the favor as well!\n\nWarmly,\n${candidateName}`;
+        return `Hi ${recipientName},\n\nHope you are doing well! I truly enjoyed collaborating together. I am currently refreshing my LinkedIn profile to reflect my recent work as a ${candidateRole}, and I was wondering if you would be open to writing a brief 2-3 sentence recommendation highlighting our collaboration?\n\nI'd be happy to return the favor as well!\n\nWarmly,\n${candidateName}`;
     }
   };
 

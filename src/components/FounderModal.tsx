@@ -35,9 +35,8 @@ export const FounderModal: React.FC<FounderModalProps> = ({ isOpen, onClose }) =
             <div className="relative">
               <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-4 border-white dark:border-slate-900 shadow-xl bg-slate-800">
                 <img
-                  src="https://i.postimg.cc/Z5G0BnZL/Generated-Image-September-14-2025-8-37AM-090126.png"
+                  src="/assets/aistudio/image_2d0c0814.png"
                   alt="Siddartha Jamandla"
-                  referrerPolicy="no-referrer"
                   className="w-full h-full object-cover object-top"
                 />
               </div>

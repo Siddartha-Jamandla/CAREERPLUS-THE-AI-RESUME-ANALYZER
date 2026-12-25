@@ -18,6 +18,7 @@ import {
   Zap
 } from 'lucide-react';
 import { PortfolioProjectIdea } from '../types';
+import { formatDurationWithUnit } from '../utils/helpers';
 
 interface ProjectIdeasShowcaseProps {
   projects?: PortfolioProjectIdea[];
@@ -156,7 +157,7 @@ export const ProjectIdeasShowcase: React.FC<ProjectIdeasShowcaseProps> = ({
                       </span>
                       <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center space-x-1">
                         <Clock className="w-3 h-3 text-slate-400" />
-                        <span>{proj.estimatedHours}</span>
+                        <span>{formatDurationWithUnit(proj.estimatedHours, 'Hours')}</span>
                       </span>
                     </div>
 
@@ -292,7 +293,7 @@ export const ProjectIdeasShowcase: React.FC<ProjectIdeasShowcaseProps> = ({
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center space-x-1.5">
                         <Code2 className="w-3.5 h-3.5 text-blue-600" />
-                        <span>Ready-to-Paste Resume Bullet Points (Google XYZ Format):</span>
+                        <span>Suggested Resume Bullets (add only if you build this project &amp; verify numbers):</span>
                       </span>
                     </div>
 

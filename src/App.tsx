@@ -197,8 +197,9 @@ export default function App() {
     return () => clearInterval(heartbeatTimer);
   }, []);
 
-  // Track tab transitions in visitor log
+  // Track tab transitions in visitor log and scroll to top on route change
   useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     logVisitorPing(activeTab, 'SWITCH_TAB', `User switched to tab: ${activeTab}`);
   }, [activeTab]);
 
@@ -311,6 +312,7 @@ export default function App() {
     }
     setActiveTab(tab);
     window.location.hash = tab;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   };
 
   const handleNavigateBack = () => {
@@ -477,7 +479,7 @@ export default function App() {
   const targetRoleName = currentInput?.targetRole || currentUser?.targetRole || 'Target Role';
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col antialiased transition-colors duration-200 perspective-1000">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans flex flex-col antialiased transition-colors duration-200">
 
       {/* LEGAL & COMPLIANCE MODAL */}
       <LegalModal
@@ -646,6 +648,8 @@ export default function App() {
             onAnalyze={handleAnalyze}
             isLoading={isLoading}
             errorMessage={errorMessage}
+            onOpenPrivacy={() => handleOpenLegalModal('privacy')}
+            dailyLimit={usageStatus.dailyLimit}
           />
         ) : (
           /* VIEW 5: ANALYSIS DASHBOARD & FEATURE SUB-PAGES */
@@ -742,6 +746,7 @@ export default function App() {
         onClose={() => setIsDailyLimitModalOpen(false)}
         usageCount={usageStatus.usageCount}
         dailyLimit={usageStatus.dailyLimit}
+        isSignedUp={!!currentUser}
         resetTime={usageStatus.resetTime}
         onOpenAuthModal={() => {
           setIsDailyLimitModalOpen(false);

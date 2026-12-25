@@ -120,9 +120,8 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
           <div className="flex items-center space-x-5">
             <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-4 border-blue-500/30 dark:border-blue-400/30 shadow-xl shrink-0 bg-slate-800">
               <img
-                src="https://i.postimg.cc/Z5G0BnZL/Generated-Image-September-14-2025-8-37AM-090126.png"
+                src="/assets/aistudio/image_2d0c0814.png"
                 alt="Siddartha Jamandla - Founder"
-                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover object-top"
               />
             </div>

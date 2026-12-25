@@ -26,25 +26,25 @@
 - Siddartha Jamandla
 
 ## Main Pages & URLs
-- [Home – AI Resume Analyzer](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/): Compare your resume against any job description for instant ATS scoring, missing skills, and keyword gaps.
-- [ATS Keyword & Format Optimizer](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#ats): Review keyword gaps and formatting issues detected by ATS parsers.
-- [Skill Gap Matrix](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#skills): Visual breakdown of matched and missing skills.
-- [Interactive Resume Editor](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#builder): Edit and refine your resume in place.
-- [Bullet Rewrite Studio](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#bullets): Upgrade experience bullets with measurable impact.
-- [Cover Letter Generator](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#cover): Create role-specific cover letters.
-- [LinkedIn Profile Optimizer](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#linkedin): Align your LinkedIn profile with target roles.
-- [AI Web Portfolio Generator](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#portfolio): Generate a shareable portfolio site from your resume.
-- [Jobs, Internships & Upskill Hub](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#jobs): Discover relevant roles and learning resources.
-- [Live Voice & Video Interview](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#voice-interview): Practice speaking through interview answers.
-- [Mock Interview Room](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#mock): Run interactive mock interviews tailored to your target role.
-- [Interview Prep Questions](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#interview): Review role-specific interview questions and answers.
-- [Interview Flashcards](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#flashcards): Quick-study flashcards for interview readiness.
-- [Job Tracker CRM](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#tracker): Track applications and interview stages.
-- [Salary & Compensation Evaluator](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#salary): Benchmark expected compensation.
-- [Offer & Equity Evaluator](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#offer-evaluator): Compare job offers and equity packages.
-- [Career Pathways & Roadmaps](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#career): Explore growth paths and upskilling plans.
-- [Skill Verification Challenges](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#skill-challenges): Earn skill verification badges.
-- [Alumni & Peer Network](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#community-hub): Connect with peers and alumni.
-- [Reviews & Trust](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#reviews): Read community feedback and candidate reviews.
-- [About CareerPlus+](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#about): Learn about the platform and its mission.
-- [Founder Spotlight](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#founder): Meet founder Siddartha Jamandla.
+- [Home – AI Resume Analyzer](https://ai-resume-analyzer-5529.ai.studio/): Compare your resume against any job description for instant ATS scoring, missing skills, and keyword gaps.
+- [ATS Keyword & Format Optimizer](https://ai-resume-analyzer-5529.ai.studio/#ats): Review keyword gaps and formatting issues detected by ATS parsers.
+- [Skill Gap Matrix](https://ai-resume-analyzer-5529.ai.studio/#skills): Visual breakdown of matched and missing skills.
+- [Interactive Resume Editor](https://ai-resume-analyzer-5529.ai.studio/#builder): Edit and refine your resume in place.
+- [Bullet Rewrite Studio](https://ai-resume-analyzer-5529.ai.studio/#bullets): Upgrade experience bullets with measurable impact.
+- [Cover Letter Generator](https://ai-resume-analyzer-5529.ai.studio/#cover): Create role-specific cover letters.
+- [LinkedIn Profile Optimizer](https://ai-resume-analyzer-5529.ai.studio/#linkedin): Align your LinkedIn profile with target roles.
+- [AI Web Portfolio Generator](https://ai-resume-analyzer-5529.ai.studio/#portfolio): Generate a shareable portfolio site from your resume.
+- [Jobs, Internships & Upskill Hub](https://ai-resume-analyzer-5529.ai.studio/#jobs): Discover relevant roles and learning resources.
+- [Live Voice & Video Interview](https://ai-resume-analyzer-5529.ai.studio/#voice-interview): Practice speaking through interview answers.
+- [Mock Interview Room](https://ai-resume-analyzer-5529.ai.studio/#mock): Run interactive mock interviews tailored to your target role.
+- [Interview Prep Questions](https://ai-resume-analyzer-5529.ai.studio/#interview): Review role-specific interview questions and answers.
+- [Interview Flashcards](https://ai-resume-analyzer-5529.ai.studio/#flashcards): Quick-study flashcards for interview readiness.
+- [Job Tracker CRM](https://ai-resume-analyzer-5529.ai.studio/#tracker): Track applications and interview stages.
+- [Salary & Compensation Evaluator](https://ai-resume-analyzer-5529.ai.studio/#salary): Benchmark expected compensation.
+- [Offer & Equity Evaluator](https://ai-resume-analyzer-5529.ai.studio/#offer-evaluator): Compare job offers and equity packages.
+- [Career Pathways & Roadmaps](https://ai-resume-analyzer-5529.ai.studio/#career): Explore growth paths and upskilling plans.
+- [Skill Verification Challenges](https://ai-resume-analyzer-5529.ai.studio/#skill-challenges): Earn skill verification badges.
+- [Alumni & Peer Network](https://ai-resume-analyzer-5529.ai.studio/#community-hub): Connect with peers and alumni.
+- [Reviews & Trust](https://ai-resume-analyzer-5529.ai.studio/#reviews): Read community feedback and candidate reviews.
+- [About CareerPlus+](https://ai-resume-analyzer-5529.ai.studio/#about): Learn about the platform and its mission.
+- [Founder Spotlight](https://ai-resume-analyzer-5529.ai.studio/#founder): Meet founder Siddartha Jamandla.
