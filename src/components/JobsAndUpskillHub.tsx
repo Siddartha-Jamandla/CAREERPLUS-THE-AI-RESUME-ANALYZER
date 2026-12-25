@@ -94,228 +94,65 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
     return matchesType && matchesQuery;
   });
 
-  const rawJobsList: JobOpening[] = (analysis.recommendedJobs && analysis.recommendedJobs.length > 0) ? analysis.recommendedJobs : [
-    {
-      jobTitle: `${targetRole}`,
-      companyName: "Google",
-      location: "Mountain View, CA / Remote",
-      salaryEstimate: "$165,000 - $220,000 / year",
-      matchPercentage: analysis.skillsMatchScore || 94,
-      keySkillsRequired: ["System Architecture", "TypeScript", "Node.js", "Cloud Infrastructure"],
-      postedTime: "1 hour ago",
-      platform: "Google Careers",
-      applyUrl: `https://www.google.com/about/careers/applications/jobs/results/?q=${encodeURIComponent(targetRole)}`
-    },
-    {
-      jobTitle: `Senior ${targetRole}`,
-      companyName: "Microsoft",
-      location: "Redmond, WA / Remote",
-      salaryEstimate: "$170,000 - $230,000 / year",
-      matchPercentage: 92,
-      keySkillsRequired: ["Cloud Scale", "Distributed Systems", "TypeScript", "API Design"],
-      postedTime: "3 hours ago",
-      platform: "Microsoft Careers",
-      applyUrl: `https://careers.microsoft.com/v2/global/en/search?q=${encodeURIComponent(targetRole)}`
-    },
-    {
-      jobTitle: `Lead ${targetRole} Engineer`,
-      companyName: "Apple",
-      location: "Cupertino, CA / Hybrid",
-      salaryEstimate: "$180,000 - $250,000 / year",
-      matchPercentage: 90,
-      keySkillsRequired: ["System Design", "Performance Optimization", "Security"],
-      postedTime: "5 hours ago",
-      platform: "Apple Careers",
-      applyUrl: `https://www.apple.com/careers/us/`
-    },
-    {
-      jobTitle: `${targetRole} - Core Platform`,
-      companyName: "Amazon",
-      location: "Seattle, WA / Remote",
-      salaryEstimate: "$160,000 - $210,000 / year",
-      matchPercentage: 88,
-      keySkillsRequired: ["AWS", "Microservices", "Java / Node.js", "CI/CD"],
-      postedTime: "1 day ago",
-      platform: "Amazon Jobs",
-      applyUrl: `https://www.amazon.jobs/en/search?base_query=${encodeURIComponent(targetRole)}`
-    },
-    {
-      jobTitle: `Staff ${targetRole}`,
-      companyName: "Meta / Instagram",
-      location: "Menlo Park, CA / Remote",
-      salaryEstimate: "$195,000 - $270,000 / year",
-      matchPercentage: 95,
-      keySkillsRequired: ["React", "GraphQL", "High Scale", "Distributed Caching"],
-      postedTime: "1 day ago",
-      platform: "Meta Careers",
-      applyUrl: `https://www.metacareers.com/jobs?q=${encodeURIComponent(targetRole)}`
-    },
-    {
-      jobTitle: `${targetRole} - AI & Platform`,
-      companyName: "OpenAI",
-      location: "San Francisco, CA / Hybrid",
-      salaryEstimate: "$200,000 - $320,000 / year",
-      matchPercentage: 93,
-      keySkillsRequired: ["LLM Infrastructure", "Python", "TypeScript", "Vector Search"],
-      postedTime: "2 days ago",
-      platform: "OpenAI Careers",
-      applyUrl: "https://openai.com/careers/search/"
-    },
-    {
-      jobTitle: `Principal ${targetRole}`,
-      companyName: "Stripe",
-      location: "San Francisco, CA / Remote",
-      salaryEstimate: "$190,000 - $260,000 / year",
-      matchPercentage: 89,
-      keySkillsRequired: ["Fintech Security", "API Engineering", "Resilience", "TypeScript"],
-      postedTime: "2 days ago",
-      platform: "Stripe Careers",
-      applyUrl: "https://stripe.com/jobs"
-    },
-    {
-      jobTitle: `${targetRole} Specialist`,
-      companyName: "Netflix",
-      location: "Los Gatos, CA / Remote",
-      salaryEstimate: "$210,000 - $350,000 / year",
-      matchPercentage: 87,
-      keySkillsRequired: ["Real-time Streaming", "Microservices", "Node.js", "Observability"],
-      postedTime: "3 days ago",
-      platform: "Netflix Jobs",
-      applyUrl: "https://jobs.netflix.com/"
-    },
-    {
-      jobTitle: `${targetRole} Lead`,
-      companyName: "Uber",
-      location: "San Francisco, CA / Hybrid",
-      salaryEstimate: "$175,000 - $240,000 / year",
-      matchPercentage: 86,
-      keySkillsRequired: ["Geospatial APIs", "Distributed Locks", "Go / TypeScript"],
-      postedTime: "3 days ago",
-      platform: "Uber Careers",
-      applyUrl: "https://www.uber.com/us/en/careers/"
-    },
-    {
-      jobTitle: `Senior AI ${targetRole}`,
-      companyName: "Anthropic",
-      location: "San Francisco, CA / Remote",
-      salaryEstimate: "$210,000 - $310,000 / year",
-      matchPercentage: 91,
-      keySkillsRequired: ["LLMs", "Python", "TypeScript", "Prompt Engineering"],
-      postedTime: "4 days ago",
-      platform: "Anthropic Careers",
-      applyUrl: "https://www.anthropic.com/careers"
-    },
-    {
-      jobTitle: `${targetRole} - Cloud Architecture`,
-      companyName: "Snowflake",
-      location: "San Mateo, CA / Remote",
-      salaryEstimate: "$170,000 - $230,000 / year",
-      matchPercentage: 85,
-      keySkillsRequired: ["Data Warehousing", "Distributed Querying", "SQL / NoSQL"],
-      postedTime: "4 days ago",
-      platform: "LinkedIn",
-      applyUrl: `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(targetRole)}`
-    },
-    {
-      jobTitle: `${targetRole} Developer`,
-      companyName: "Datadog",
-      location: "New York, NY / Hybrid",
-      salaryEstimate: "$160,000 - $215,000 / year",
-      matchPercentage: 84,
-      keySkillsRequired: ["Observability", "Telemetry", "React", "Go / Node"],
-      postedTime: "5 days ago",
-      platform: "LinkedIn",
-      applyUrl: `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(targetRole)}`
-    },
-    {
-      jobTitle: `Full Stack ${targetRole}`,
-      companyName: "Atlassian",
-      location: "Remote (US/Canada)",
-      salaryEstimate: "$155,000 - $205,000 / year",
-      matchPercentage: 89,
-      keySkillsRequired: ["React", "TypeScript", "GraphQL", "Design Systems"],
-      postedTime: "5 days ago",
-      platform: "Atlassian Careers",
-      applyUrl: "https://www.atlassian.com/company/careers"
-    },
-    {
-      jobTitle: `Senior ${targetRole} - Product`,
-      companyName: "Figma",
-      location: "San Francisco, CA / Remote",
-      salaryEstimate: "$180,000 - $245,000 / year",
-      matchPercentage: 93,
-      keySkillsRequired: ["Canvas API", "WebGL / WASM", "TypeScript", "UI UX"],
-      postedTime: "6 days ago",
-      platform: "Figma Careers",
-      applyUrl: "https://www.figma.com/careers/"
-    },
-    {
-      jobTitle: `${targetRole} Infrastructure`,
-      companyName: "Cloudflare",
-      location: "Austin, TX / Remote",
-      salaryEstimate: "$165,000 - $225,000 / year",
-      matchPercentage: 88,
-      keySkillsRequired: ["Edge Workers", "DNS / CDN", "Rust / TypeScript"],
-      postedTime: "6 days ago",
-      platform: "Cloudflare Careers",
-      applyUrl: "https://www.cloudflare.com/careers/"
-    },
-    {
-      jobTitle: `${targetRole} Solutions Architect`,
-      companyName: "Salesforce",
-      location: "San Francisco, CA / Hybrid",
-      salaryEstimate: "$160,000 - $220,000 / year",
-      matchPercentage: 83,
-      keySkillsRequired: ["Enterprise Systems", "Apex / Node", "Multi-tenant"],
-      postedTime: "1 week ago",
-      platform: "Salesforce Careers",
-      applyUrl: "https://careers.salesforce.com/"
-    },
-    {
-      jobTitle: `Growth ${targetRole}`,
-      companyName: "Airbnb",
-      location: "San Francisco, CA / Remote",
-      salaryEstimate: "$175,000 - $235,000 / year",
-      matchPercentage: 90,
-      keySkillsRequired: ["A/B Testing", "Full Stack", "React", "Analytics"],
-      postedTime: "1 week ago",
-      platform: "Airbnb Careers",
-      applyUrl: "https://careers.airbnb.com/"
-    },
-    {
-      jobTitle: `Lead ${targetRole} - Platform`,
-      companyName: "Shopify",
-      location: "Remote (Global)",
-      salaryEstimate: "$160,000 - $215,000 / year",
-      matchPercentage: 87,
-      keySkillsRequired: ["E-commerce APIs", "Ruby / Node", "GraphQL"],
-      postedTime: "1 week ago",
-      platform: "Shopify Careers",
-      applyUrl: "https://www.shopify.com/careers"
-    },
-    {
-      jobTitle: `${targetRole} Security Engineer`,
-      companyName: "CrowdStrike",
-      location: "Remote (US)",
-      salaryEstimate: "$170,000 - $230,000 / year",
-      matchPercentage: 82,
-      keySkillsRequired: ["AppSec", "OAuth 2.0", "Node.js", "Threat Modeling"],
-      postedTime: "1 week ago",
-      platform: "LinkedIn",
-      applyUrl: `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(targetRole)}`
-    },
-    {
-      jobTitle: `Executive ${targetRole} Director`,
-      companyName: "Innovate AI Global",
-      location: "San Francisco, CA / Remote",
-      salaryEstimate: "$220,000 - $350,000 / year",
-      matchPercentage: 96,
-      keySkillsRequired: ["Executive Leadership", "AI Architecture", "Strategy"],
-      postedTime: "Featured Today",
-      platform: "Direct Partner",
-      applyUrl: `https://www.google.com/about/careers/applications/jobs/results/?q=${encodeURIComponent(targetRole)}`
-    }
-  ];
+  const rawJobsList: JobOpening[] = (analysis.recommendedJobs && analysis.recommendedJobs.length > 0)
+    ? analysis.recommendedJobs.map((job, idx) => {
+        const rawTitle = String(job.jobTitle || targetRole || 'Software Developer');
+        const cleaned = rawTitle
+          .replace(/\b(senior|sr\.?|staff|principal|lead|executive)\s+(?=(?:junior|jr\.?|entry|fresher|intern))/gi, '')
+          .replace(/\b(junior|jr\.?|entry|fresher|intern)\s+(?=(?:senior|sr\.?|staff|principal|lead|executive))/gi, '')
+          .trim();
+        const url = !job.applyUrl || /^https?:\/\/(www\.)?linkedin\.com\/jobs\/?$/i.test(job.applyUrl.trim())
+          ? `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(`${job.companyName || ''} ${cleaned}`.trim())}`
+          : job.applyUrl;
+        return {
+          ...job,
+          jobTitle: cleaned || targetRole,
+          applyUrl: url,
+          postedTime: /verified\s*2h/i.test(job.postedTime || '') ? 'Search live listings' : (job.postedTime || 'Search live listings'),
+        };
+      })
+    : (() => {
+        const combined = `${targetRole} ${analysis.extractedDetails?.yearsExperience || ''}`.toLowerCase();
+        const isJuniorOrFresher = /\b(fresher|student|intern|entry|graduate|junior|jr\.?|0\s*year)\b/.test(combined);
+        const coreRole = String(targetRole || 'Python Developer')
+          .replace(/\b(executive|principal|staff|lead|senior|sr\.?|junior|jr\.?|entry[\s-]?level|associate|intern|trainee|graduate)\s+/gi, '')
+          .trim() || 'Software Developer';
+        const candidateSkills = (analysis.extractedDetails?.detectedSkills || []).map(s => s.toLowerCase());
+        const companies = [
+          { company: 'Google', location: 'Bengaluru / Hyderabad / Remote', platform: 'Google Careers' },
+          { company: 'Microsoft', location: 'Hyderabad / Bengaluru / Hybrid', platform: 'Microsoft Careers' },
+          { company: 'Amazon', location: 'Bengaluru / Hyderabad / Remote', platform: 'Amazon Jobs' },
+          { company: 'Swiggy', location: 'Bengaluru / Remote', platform: 'LinkedIn Search' },
+          { company: 'Razorpay', location: 'Bengaluru / Hybrid', platform: 'LinkedIn Search' },
+          { company: 'Zoho', location: 'Chennai / Remote', platform: 'LinkedIn Search' },
+          { company: 'Infosys', location: 'Hyderabad / Bengaluru / Hybrid', platform: 'Naukri Search' },
+          { company: 'TCS', location: 'Hyderabad / Pune / Hybrid', platform: 'Naukri Search' },
+        ];
+        const titles = isJuniorOrFresher
+          ? [`Junior ${coreRole}`, `${coreRole} Intern`, `Graduate ${coreRole}`, `Entry-Level ${coreRole}`, `Associate ${coreRole}`, `${coreRole} Trainee`]
+          : [coreRole, `${coreRole} II`, `Full-Stack ${coreRole}`, `${coreRole} — Platform`];
+        return companies.map((c, idx) => {
+          const title = titles[idx % titles.length];
+          const reqSkills = isJuniorOrFresher
+            ? ['Python', 'SQL', 'Git', 'JavaScript']
+            : ['Python', 'SQL', 'REST APIs', 'Docker'];
+          const matched = candidateSkills.length > 0
+            ? reqSkills.filter(rs => candidateSkills.some(cs => cs.includes(rs.toLowerCase()))).length
+            : 2;
+          const pct = Math.max(25, Math.min(92, Math.round(35 + (matched / reqSkills.length) * 52)));
+          return {
+            jobTitle: title,
+            companyName: c.company,
+            location: c.location,
+            salaryEstimate: isJuniorOrFresher ? '₹4 – 8 LPA (India est.)' : '₹12 – 24 LPA (India est.)',
+            matchPercentage: pct,
+            keySkillsRequired: reqSkills,
+            postedTime: 'Live search link',
+            platform: c.platform,
+            applyUrl: `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(`${c.company} ${title}`)}`
+          };
+        });
+      })();
 
   const jobsList: JobOpening[] = Array.from(
     new Map(
@@ -1203,7 +1040,11 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
                     rel="noopener noreferrer"
                     className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center space-x-2 shadow-xs cursor-pointer"
                   >
-                    <span>Apply Now on {job.platform}</span>
+                    <span>
+                      {(job.applyUrl || '').includes('/search') || (job.applyUrl || '').includes('?q=')
+                        ? `Search role on ${job.platform}`
+                        : `Open ${job.platform}`}
+                    </span>
                     <ExternalLink className="w-3.5 h-3.5 text-blue-200" />
                   </a>
                 </div>

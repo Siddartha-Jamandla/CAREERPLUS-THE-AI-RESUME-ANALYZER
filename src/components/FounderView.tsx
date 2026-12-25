@@ -1,4 +1,5 @@
 import React from 'react';
+import { FOUNDER_CONFIG } from '../config/brand';
 import { 
   ArrowLeft,
   Award,
@@ -228,7 +229,7 @@ export const FounderView: React.FC<FounderViewProps> = ({
               </a>
 
               <a
-                href="https://www.linkedin.com/in/siddartha-jamandla-97350b384?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+                href={FOUNDER_CONFIG.linkedinUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs rounded-xl transition-all border border-slate-700 flex items-center space-x-1.5 cursor-pointer"
@@ -426,7 +427,7 @@ export const FounderView: React.FC<FounderViewProps> = ({
             <span>Send Email</span>
           </a>
           <a
-            href="https://www.linkedin.com/in/siddartha-jamandla-97350b384?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+            href={FOUNDER_CONFIG.linkedinUrl}
             target="_blank"
             rel="noreferrer"
             className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl transition-all shadow-md flex items-center justify-center space-x-1.5 cursor-pointer border border-blue-400/40"

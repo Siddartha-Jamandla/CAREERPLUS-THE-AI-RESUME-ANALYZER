@@ -1,4 +1,5 @@
 import React from 'react';
+import { FOUNDER_CONFIG } from '../config/brand';
 import { 
   ShieldCheck, 
   Lock, 
@@ -67,8 +68,8 @@ export const Footer: React.FC<FooterProps> = ({
                     <h5 className="text-xs font-black text-[#012758] dark:text-white truncate">
                       Siddartha Jamandla
                     </h5>
-                    <p className="text-[10px] text-slate-600 dark:text-slate-300 truncate font-semibold">
-                      Founder and CEO of CareerPlus+
+                    <p className="text-[10px] text-slate-600 dark:text-slate-300 leading-snug font-semibold">
+                      {FOUNDER_CONFIG.fullTitle}
                     </p>
                     <p className="text-[9px] text-slate-500 dark:text-slate-400 truncate">
                       Hyderabad, Telangana, India (500013)
@@ -88,7 +89,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <Instagram className="w-3.5 h-3.5" />
                   </a>
                   <a
-                    href="https://www.linkedin.com/in/siddartha-jamandla-97350b384?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+                    href={FOUNDER_CONFIG.linkedinUrl}
                     target="_blank"
                     rel="noreferrer"
                     title="LinkedIn Profile"

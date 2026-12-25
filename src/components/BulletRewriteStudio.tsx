@@ -148,8 +148,11 @@ export const BulletRewriteStudio: React.FC<BulletRewriteStudioProps> = ({ result
         {/* Custom Generated Variations Output */}
         {customVariations.length > 0 && (
           <div className="pt-4 border-t border-slate-700 space-y-3">
+            <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs font-semibold">
+              <strong>Only add metrics that are true.</strong> Replace any <code className="font-mono bg-black/30 px-1 rounded">[add your number]</code> placeholder with your real figures or remove that clause.
+            </div>
             <h4 className="text-xs font-bold text-emerald-300 uppercase tracking-wider">
-              AI Suggestions — Add Only If True &amp; Replace Any Placeholder Metrics:
+              AI Suggestions — Add Only If True:
             </h4>
             <div className="grid grid-cols-1 gap-3">
               {customVariations.map((varItem, idx) => (
@@ -194,8 +197,12 @@ export const BulletRewriteStudio: React.FC<BulletRewriteStudioProps> = ({ result
             <h3 className="font-bold text-slate-900 dark:text-white text-base">Detected Weak Bullets &amp; Suggested Upgrades</h3>
           </div>
           <span className="text-[11px] font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-2.5 py-1 rounded-lg">
-            Suggestion — add only if true
+            Only add metrics that are true.
           </span>
+        </div>
+
+        <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs">
+          <strong>Only add metrics that are true.</strong> Any <span className="font-mono">[add your number]</span> placeholder should be replaced with your actual verified result or removed before submitting your resume.
         </div>
 
         <div className="space-y-4">
@@ -244,7 +251,7 @@ export const BulletRewriteStudio: React.FC<BulletRewriteStudioProps> = ({ result
                   <strong className="text-slate-800 dark:text-white">Key Upgrade:</strong> {bullet.impactReason}
                 </span>
                 <span className="px-2.5 py-0.5 bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800 text-[11px] font-bold rounded shrink-0">
-                  Example Metric (verify): {bullet.metricAdded}
+                  Metric placeholder: {bullet.metricAdded}
                 </span>
               </div>
             </div>

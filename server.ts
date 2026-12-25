@@ -13,6 +13,17 @@ import {
   generateDefaultPortfolioData,
   generateStandaloneHtml
 } from './server/portfolioService';
+import {
+  extractSkillsFromText,
+  mergeExtractedSkills,
+  skillsMatch,
+  normalizeSkillName,
+  detectCareerLevel,
+  buildCleanJobTitle,
+  detectJobSeniority,
+  computeCalibratedMatchScore,
+  buildSpecificJobSearchUrl,
+} from './server/skillExtractor';
 
 dotenv.config();
 
@@ -319,63 +330,63 @@ function createFallbackResumeAnalysis(input: {
     bulletPointEnhancements: [
       {
         originalBullet: 'Built modern web applications and backend APIs for customer facing platform.',
-        improvedBullet: 'Architected and deployed responsive full-stack web applications and microservices using TypeScript, React, and Node.js, supporting 50,000+ monthly active users with 99.9% uptime reliability.',
-        impactReason: 'Specifies technology stack, active user scale, and quantifiable production availability metrics.',
-        metricAdded: '50k+ active users, 99.9% uptime'
+        improvedBullet: 'Built and maintained [feature/module from your resume] using [your actual tools]; [add your number, e.g., users served or issues resolved — only if true].',
+        impactReason: 'Clarifies the technology stack and scope while inviting you to add only verified impact numbers.',
+        metricAdded: '[add your number — only if true]'
       },
       {
         originalBullet: 'Worked on database queries and improved application performance.',
-        improvedBullet: 'Refactored relational PostgreSQL schemas and implemented Redis in-memory caching layers, cutting p95 API response latency by 42% across high-frequency endpoints.',
-        impactReason: 'Converts vague improvement into precise, quantified performance metrics and explicit technical tooling.',
-        metricAdded: '42% latency reduction, sub-50ms SLA'
+        improvedBullet: 'Updated database queries using [database/tool from your resume] to improve responsiveness; [add your number, e.g., query time before/after — only if true].',
+        impactReason: 'Uses active phrasing and concrete tooling without inventing latency percentages.',
+        metricAdded: '[add your number — only if true]'
       },
       {
         originalBullet: 'Collaborated with team members to deliver sprint features on time.',
-        improvedBullet: 'Spearheaded Agile sprint deliverables across 6 cross-functional engineers and product designers, accelerating on-time milestone delivery rate by 28% over 8 consecutive sprints.',
-        impactReason: 'Highlights leadership ownership, team size, and sustained velocity gains.',
-        metricAdded: '6 engineers, 28% on-time delivery boost'
+        improvedBullet: 'Collaborated with [team members/role] on sprint features using [tools from your resume], delivering [add your number of features/tasks completed — only if true].',
+        impactReason: 'Shows teamwork and delivery ownership clearly using facts you can verify.',
+        metricAdded: '[add your number — only if true]'
       },
       {
         originalBullet: 'Added automated tests and improved code quality for the repository.',
-        improvedBullet: 'Engineered comprehensive automated unit and integration test pipelines using Jest and GitHub Actions, boosting test coverage from 45% to 88% and eliminating critical release regressions.',
-        impactReason: 'Demonstrates software engineering rigor and quantifiable quality metrics.',
-        metricAdded: '88% test coverage, 0 regressions'
+        improvedBullet: 'Wrote unit and integration tests using [testing tool from your resume] for [module/feature]; [add your number, e.g., test count or coverage — only if true].',
+        impactReason: 'Highlights engineering discipline without fabricating coverage percentages.',
+        metricAdded: '[add your number — only if true]'
       },
       {
         originalBullet: 'Deployed application services to the cloud using Docker containers.',
-        improvedBullet: 'Containerized multi-service architecture using Docker and automated cloud deployment workflows on AWS/GCP, slashing deployment cycle duration from 3.5 hours to 7 minutes.',
-        impactReason: 'Highlights DevOps capability and dramatic operational time savings.',
-        metricAdded: '3.5h down to 7m deployment'
+        improvedBullet: 'Containerized and deployed [service/app] using [Docker/cloud platform from your resume]; [add your number, e.g., deployment time or services deployed — only if true].',
+        impactReason: 'Clarifies deployment ownership with honest placeholders.',
+        metricAdded: '[add your number — only if true]'
       },
       {
         originalBullet: 'Integrated payment processing and customer subscription billing.',
-        improvedBullet: 'Integrated Stripe billing engine and asynchronous webhook reconciliation, processing $180,000+ in annual recurring subscription transactions with automated invoice generation.',
-        impactReason: 'Showcases financial systems experience and concrete annual revenue volume handled.',
-        metricAdded: '$180,000+ processed revenue'
+        improvedBullet: 'Integrated [payment provider] checkout and webhook handling for [product/module]; [add your number, e.g., test or live transactions handled — only if true].',
+        impactReason: 'Describes integration scope accurately without inventing revenue figures.',
+        metricAdded: '[add your number — only if true]'
       },
       {
         originalBullet: 'Implemented real-time notifications for user chat and updates.',
-        improvedBullet: 'Engineered real-time notification engine with WebSockets and Redis Pub/Sub, broadcasting 25,000+ instant event messages daily with sub-25ms synchronization latency.',
-        impactReason: 'Quantifies event message throughput and synchronization performance.',
-        metricAdded: '25,000+ daily events, <25ms latency'
+        improvedBullet: 'Implemented real-time notifications for [feature] using [actual technology used]; [add your number, e.g., active users or events — only if true].',
+        impactReason: 'Focuses on technical implementation without fabricating throughput stats.',
+        metricAdded: '[add your number — only if true]'
       },
       {
         originalBullet: 'Created responsive frontend UI components and design systems.',
-        improvedBullet: 'Designed reusable component design system with React, TypeScript, and Tailwind CSS, reducing frontend feature development turnaround time by 35% across 4 product modules.',
-        impactReason: 'Emphasizes design system efficiency and cross-module velocity.',
-        metricAdded: '35% faster turnaround across 4 modules'
+        improvedBullet: 'Built reusable responsive UI components with [your frontend stack] across [pages/screens]; [add your number of screens or components — only if true].',
+        impactReason: 'Makes frontend scope specific while keeping all metrics user-verified.',
+        metricAdded: '[add your number — only if true]'
       },
       {
         originalBullet: 'Secured user authentication and protected confidential API endpoints.',
-        improvedBullet: 'Implemented OAuth 2.0 and JWT token authentication with role-based access control (RBAC), securing 30+ endpoints against OWASP Top 10 vulnerabilities.',
-        impactReason: 'Demonstrates cybersecurity domain knowledge and endpoint protection coverage.',
-        metricAdded: '30+ secured endpoints, RBAC governance'
+        improvedBullet: 'Implemented user authentication and access checks for [API/routes] using [auth method from your resume]; [add your number of endpoints — only if true].',
+        impactReason: 'Describes security work clearly without inventing endpoint counts.',
+        metricAdded: '[add your number — only if true]'
       },
       {
         originalBullet: 'Monitored system logs and fixed errors in production environments.',
-        improvedBullet: 'Established end-to-end telemetry pipeline with Prometheus and structured logging, reducing Mean Time to Resolution (MTTR) by 50% for critical production incidents.',
-        impactReason: 'Quantifies operational observability and incident recovery efficiency.',
-        metricAdded: '50% MTTR reduction'
+        improvedBullet: 'Reviewed application logs and resolved [types of bugs] in [environment]; [add your number, e.g., issues resolved — only if true].',
+        impactReason: 'Frames debugging responsibility clearly with optional verified metrics.',
+        metricAdded: '[add your number — only if true]'
       }
     ],
     tailoredInterviewQuestions: [
@@ -452,20 +463,57 @@ function createFallbackResumeAnalysis(input: {
       { id: 'act_9', task: 'Ensure all GitHub repository links, portfolio URLs, and LinkedIn handles are active and formatted cleanly', scoreImpact: 3, completed: false, category: 'ATS & Formatting' },
       { id: 'act_10', task: 'Complete a mock interview round with STAR framework responses to practice behavioral & technical answers', scoreImpact: 4, completed: false, category: 'Impact & Metrics' }
     ],
-    recommendedJobs: [
-      { jobTitle: `${role}`, companyName: 'Google', location: 'Mountain View, CA / Remote', salaryEstimate: '$165,000 - $225,000 / yr', matchPercentage: 94, keySkillsRequired: ['TypeScript', 'Node.js', 'System Architecture', 'Cloud Infrastructure'], postedTime: '1 hour ago', platform: 'Google Careers', applyUrl: `https://www.google.com/about/careers/applications/jobs/results/?q=${encodeURIComponent(role)}` },
-      { jobTitle: `Senior ${role}`, companyName: 'Microsoft', location: 'Redmond, WA / Remote', salaryEstimate: '$170,000 - $230,000 / yr', matchPercentage: 92, keySkillsRequired: ['Cloud Scale', 'Distributed Systems', 'TypeScript', 'API Design'], postedTime: '3 hours ago', platform: 'Microsoft Careers', applyUrl: `https://careers.microsoft.com/v2/global/en/search?q=${encodeURIComponent(role)}` },
-      { jobTitle: `Lead ${role} Engineer`, companyName: 'Apple', location: 'Cupertino, CA / Hybrid', salaryEstimate: '$180,000 - $250,000 / yr', matchPercentage: 90, keySkillsRequired: ['System Design', 'Performance Optimization', 'Security', 'React'], postedTime: '5 hours ago', platform: 'Apple Careers', applyUrl: 'https://www.apple.com/careers/us/' },
-      { jobTitle: `${role} - Core Platform`, companyName: 'Amazon', location: 'Seattle, WA / Remote', salaryEstimate: '$160,000 - $210,000 / yr', matchPercentage: 88, keySkillsRequired: ['AWS', 'Microservices', 'Node.js / Java', 'CI/CD Pipelines'], postedTime: '1 day ago', platform: 'Amazon Jobs', applyUrl: `https://www.amazon.jobs/en/search?base_query=${encodeURIComponent(role)}` },
-      { jobTitle: `Staff ${role}`, companyName: 'Meta / Instagram', location: 'Menlo Park, CA / Remote', salaryEstimate: '$195,000 - $270,000 / yr', matchPercentage: 95, keySkillsRequired: ['React', 'GraphQL', 'High Concurrency', 'Distributed Caching'], postedTime: '1 day ago', platform: 'Meta Careers', applyUrl: `https://www.metacareers.com/jobs?q=${encodeURIComponent(role)}` },
-      { jobTitle: `${role} - AI Applications`, companyName: 'OpenAI', location: 'San Francisco, CA / Hybrid', salaryEstimate: '$200,000 - $320,000 / yr', matchPercentage: 93, keySkillsRequired: ['LLM Infrastructure', 'Python', 'TypeScript', 'Vector Search'], postedTime: '2 days ago', platform: 'OpenAI Careers', applyUrl: 'https://openai.com/careers/search/' },
-      { jobTitle: `Principal ${role}`, companyName: 'Stripe', location: 'San Francisco, CA / Remote', salaryEstimate: '$190,000 - $260,000 / yr', matchPercentage: 89, keySkillsRequired: ['Fintech Security', 'API Engineering', 'Resilience', 'TypeScript'], postedTime: '2 days ago', platform: 'Stripe Careers', applyUrl: 'https://stripe.com/jobs' },
-      { jobTitle: `${role} Specialist`, companyName: 'Netflix', location: 'Los Gatos, CA / Remote', salaryEstimate: '$210,000 - $350,000 / yr', matchPercentage: 87, keySkillsRequired: ['Real-time Streaming', 'Microservices', 'Node.js', 'Observability'], postedTime: '3 days ago', platform: 'Netflix Jobs', applyUrl: 'https://jobs.netflix.com/' },
-      { jobTitle: `${role} Lead`, companyName: 'Uber', location: 'San Francisco, CA / Hybrid', salaryEstimate: '$175,000 - $240,000 / yr', matchPercentage: 86, keySkillsRequired: ['Geospatial APIs', 'Distributed Locks', 'Go / TypeScript', 'Redis'], postedTime: '3 days ago', platform: 'Uber Careers', applyUrl: 'https://www.uber.com/us/en/careers/' },
-      { jobTitle: `Senior AI ${role}`, companyName: 'Anthropic', location: 'San Francisco, CA / Remote', salaryEstimate: '$210,000 - $310,000 / yr', matchPercentage: 91, keySkillsRequired: ['LLMs', 'Python', 'TypeScript', 'Prompt Engineering'], postedTime: '4 days ago', platform: 'Anthropic Careers', applyUrl: 'https://www.anthropic.com/careers' },
-      { jobTitle: `${role} - Cloud Architecture`, companyName: 'Snowflake', location: 'San Mateo, CA / Remote', salaryEstimate: '$170,000 - $230,000 / yr', matchPercentage: 85, keySkillsRequired: ['Data Warehousing', 'Distributed Querying', 'SQL / NoSQL'], postedTime: '4 days ago', platform: 'LinkedIn', applyUrl: `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(role)}` },
-      { jobTitle: `Full Stack ${role}`, companyName: 'Atlassian', location: 'Remote (US/Canada)', salaryEstimate: '$155,000 - $205,000 / yr', matchPercentage: 89, keySkillsRequired: ['React', 'TypeScript', 'GraphQL', 'Design Systems'], postedTime: '5 days ago', platform: 'Atlassian Careers', applyUrl: 'https://www.atlassian.com/company/careers' }
-    ],
+    recommendedJobs: (() => {
+      const level = detectCareerLevel(role, exp, input.resumeText || '');
+      const companies = [
+        { name: 'Google', location: 'Bengaluru / Hyderabad / Remote', platform: 'Google Careers' },
+        { name: 'Microsoft', location: 'Hyderabad / Bengaluru / Hybrid', platform: 'Microsoft Careers' },
+        { name: 'Amazon', location: 'Bengaluru / Hyderabad / Remote', platform: 'Amazon Jobs' },
+        { name: 'Atlassian', location: 'Bengaluru / Remote', platform: 'LinkedIn Search' },
+        { name: 'Swiggy', location: 'Bengaluru / Remote', platform: 'LinkedIn Search' },
+        { name: 'Razorpay', location: 'Bengaluru / Hybrid', platform: 'LinkedIn Search' },
+        { name: 'Zoho', location: 'Chennai / Remote', platform: 'LinkedIn Search' },
+        { name: 'Infosys', location: 'Hyderabad / Bengaluru / Hybrid', platform: 'Naukri Search' },
+        { name: 'TCS', location: 'Hyderabad / Pune / Hybrid', platform: 'Naukri Search' },
+        { name: 'Flipkart', location: 'Bengaluru / Hybrid', platform: 'Indeed Search' },
+      ];
+      const baseSkills = extractSkillsFromText(input.resumeText || '').map(s => s.skill);
+      const reqByLevel = level === 'fresher' || level === 'junior'
+        ? [
+            ['Python', 'SQL', 'Git'],
+            ['Python', 'JavaScript', 'HTML', 'CSS'],
+            ['Python', 'React', 'REST APIs'],
+            ['SQL', 'Git', 'Unit Testing'],
+          ]
+        : [
+            ['Python', 'SQL', 'Docker', 'REST APIs'],
+            ['React', 'TypeScript', 'Node.js', 'SQL'],
+            ['System Design', 'Cloud', 'CI/CD', 'Git'],
+            ['Microservices', 'PostgreSQL', 'AWS', 'Docker'],
+          ];
+      const salaryByLevel = level === 'fresher'
+        ? '₹4 – 8 LPA (India est.)'
+        : level === 'junior'
+        ? '₹6 – 12 LPA (India est.)'
+        : level === 'mid'
+        ? '₹12 – 24 LPA (India est.)'
+        : '₹25 – 50 LPA (India est.)';
+      return companies.map((c, idx) => {
+        const title = buildCleanJobTitle(role, level, idx);
+        const reqSkills = reqByLevel[idx % reqByLevel.length];
+        return {
+          jobTitle: title,
+          companyName: c.name,
+          location: c.location,
+          salaryEstimate: salaryByLevel,
+          matchPercentage: computeCalibratedMatchScore(reqSkills, baseSkills, detectJobSeniority(title), level),
+          keySkillsRequired: reqSkills,
+          postedTime: 'Live search link',
+          platform: c.platform,
+          applyUrl: buildSpecificJobSearchUrl(c.platform, c.name, title),
+        };
+      });
+    })(),
     recommendedInternships: [
       {
         roleTitle: `Software Engineering Intern / Student Researcher`,
@@ -1754,12 +1802,13 @@ Every single analysis output (portfolio projects, project areas, recommended job
 - For recommendedInternships: Generate 10-12 tailored, genuine, active internship & co-op opportunities (e.g., Google, Microsoft, Meta, Apple, Amazon, Stripe, OpenAI, Datadog, IBM, Uber, Bloomberg, GitHub, etc.) with accurate stipends/salaries ($45-$85/hr or $6,000-$12,000/mo), durations (Summer/Fall/Spring), eligibility criteria, remote/hybrid work types, direct apply links, and attractive perks (such as PPO conversion pathways, 1-on-1 mentorship, housing stipends).
 - For freeCoursesWithCertificates: Recommend 10-12 top-tier 100% free certificate courses (Coursera, freeCodeCamp, edX, Harvard CS50, Google Career Certificates) directly bridging their specific missing critical skills.
 - For tailoredInterviewQuestions: Formulate realistic questions directly probing their specific resume background, tech stack, and missing skill gaps.
-- STRICT HONESTY & GRAMMAR RULES:
-  1. NEVER invent, fabricate, or claim skills, tools, employers, certifications, or metrics that are NOT present in the candidate's resume. Only list skills genuinely found in the resume inside detectedSkills and matchingSkills.
-  2. For bulletPointEnhancements or suggested project bullets, DO NOT invent fake percentages/numbers. Use clearly bracketed placeholders like "[X%]" or "[N users]" when suggesting metrics, and label suggestions so the candidate knows to add them only if true.
-  3. NEVER call an intern, student, fresher, or entry-level candidate "senior-level" or "executive". Match all tone and role level wording to the candidate's actual resume level.
+- STRICT HONESTY, LEVEL-MATCHING & GRAMMAR RULES:
+  1. NEVER invent, fabricate, or claim skills, tools, employers, certifications, or metrics that are NOT present in the candidate's resume. Extract EVERY skill mentioned anywhere in the resume (including comma-separated lists and aliases like JS/JavaScript, ReactJS/React, HTML5/HTML, CSS3/CSS) into detectedSkills and matchingSkills.
+  2. For bulletPointEnhancements or suggested project bullets, DO NOT invent fake percentages or numbers. Use "[add your number]" placeholders and label suggestions so the candidate adds them only if true.
+  3. NEVER call an intern, student, fresher, or entry-level candidate "senior-level" or "executive". Match interview questions, roadmaps, missing-skill recommendations, and job titles strictly to the candidate's target level (e.g., for Junior/Fresher roles focus on fundamentals, clean code, SQL basics, Git workflows, testing — NOT cache stampedes, Kubernetes, or staff distributed architecture).
   4. Write grammatically natural experience tenure (e.g., "Student / Fresher" or "Entry-level (academic & project experience)", NEVER "0 years of hands-on experience").
   5. Always include explicit time units on all project durations and roadmap estimates (e.g., "15-20 Hours", "2 Weeks", "10 Days").
+  6. For recommendedJobs, NEVER stack conflicting seniority prefixes (e.g., NEVER write "Senior Junior Python Developer" or "Principal Junior Python Developer"). Calibrate matchPercentage honestly to the candidate's actual skills and experience level.
 - Be objective, rigorous, and practical. Scores must be mathematically sound (do not over-inflate).`;
 
       const promptText = `
@@ -2195,6 +2244,89 @@ ${resumeText ? resumeText : '[See attached file contents]'}`;
       // Guarantee minimum 10 items for projects, jobs, courses, skills, roadmaps, questions & checklists
       resultData = ensureMinimumTenItems(resultData, targetRole, industry, experienceLevel);
 
+      // Reconcile extracted skills deterministically so NO skill in the resume is ever dropped or wrongly marked missing
+      const candidateLevel = detectCareerLevel(targetRole, experienceLevel, resumeText || '');
+      if (resultData.extractedDetails) {
+        const mergedSkills = mergeExtractedSkills(resultData.extractedDetails.detectedSkills || [], resumeText || '');
+        resultData.extractedDetails.detectedSkills = mergedSkills;
+
+        if (resultData.skillGapAnalysis) {
+          const existingMatching = Array.isArray(resultData.skillGapAnalysis.matchingSkills)
+            ? resultData.skillGapAnalysis.matchingSkills
+            : [];
+          const regexItems = extractSkillsFromText(resumeText || '');
+          const matchedMap = new Map<string, any>();
+
+          for (const m of existingMatching) {
+            const k = normalizeSkillName(m.skill || '');
+            if (k && mergedSkills.some((ds) => skillsMatch(ds, m.skill))) {
+              matchedMap.set(k, m);
+            }
+          }
+          for (const item of regexItems) {
+            const k = normalizeSkillName(item.skill);
+            if (!matchedMap.has(k)) {
+              matchedMap.set(k, {
+                skill: item.skill,
+                level: candidateLevel === 'fresher' ? 'Familiar' : 'Proficient',
+                category: item.category,
+              });
+            }
+          }
+          resultData.skillGapAnalysis.matchingSkills = Array.from(matchedMap.values());
+
+          // Remove any skill from missingCriticalSkills that IS actually present in detectedSkills
+          const rawMissing = Array.isArray(resultData.skillGapAnalysis.missingCriticalSkills)
+            ? resultData.skillGapAnalysis.missingCriticalSkills
+            : [];
+          resultData.skillGapAnalysis.missingCriticalSkills = rawMissing.filter(
+            (ms: any) => !mergedSkills.some((ds) => skillsMatch(ds, ms.skill || ''))
+          );
+
+          // Also keep atsOptimization.missingKeywords honest
+          if (resultData.atsOptimization && Array.isArray(resultData.atsOptimization.missingKeywords)) {
+            resultData.atsOptimization.missingKeywords = resultData.atsOptimization.missingKeywords.filter(
+              (kw: string) => !mergedSkills.some((ds) => skillsMatch(ds, kw))
+            );
+          }
+
+          // Recalculate consistent match score from reconciled matched vs missing sets
+          const mCount = resultData.skillGapAnalysis.matchingSkills.length;
+          const missCount = resultData.skillGapAnalysis.missingCriticalSkills.length;
+          if (mCount + missCount > 0) {
+            resultData.skillsMatchScore = Math.max(20, Math.min(98, Math.round((mCount / (mCount + missCount)) * 100)));
+          }
+        }
+
+        // Normalize recommendedJobs titles, calibrated scores, and role-specific apply links
+        if (Array.isArray(resultData.recommendedJobs)) {
+          resultData.recommendedJobs = resultData.recommendedJobs.map((job: any, idx: number) => {
+            const rawTitle = String(job.jobTitle || targetRole || 'Software Developer');
+            const hasConflictingSeniority =
+              /\b(senior|sr\.?|staff|principal|lead|executive)\b.*\b(junior|jr\.?|fresher|intern|entry)\b/i.test(rawTitle) ||
+              /\b(junior|jr\.?|fresher|intern|entry)\b.*\b(senior|sr\.?|staff|principal|lead|executive)\b/i.test(rawTitle);
+            const cleanTitle = hasConflictingSeniority
+              ? buildCleanJobTitle(targetRole || rawTitle, candidateLevel, idx)
+              : rawTitle;
+            const jobLevel = detectJobSeniority(cleanTitle);
+            const reqSkills = Array.isArray(job.keySkillsRequired) ? job.keySkillsRequired : [];
+            const calibratedMatch = computeCalibratedMatchScore(reqSkills, mergedSkills, jobLevel, candidateLevel);
+            const applyUrl =
+              !job.applyUrl || /^https?:\/\/(www\.)?linkedin\.com\/jobs\/?$/i.test(String(job.applyUrl).trim())
+                ? buildSpecificJobSearchUrl(job.platform || 'LinkedIn', job.companyName || '', cleanTitle)
+                : job.applyUrl;
+            const postedTime = /verified\s*2h/i.test(String(job.postedTime || '')) ? 'Search live listings' : (job.postedTime || 'Search live listings');
+            return {
+              ...job,
+              jobTitle: cleanTitle,
+              matchPercentage: calibratedMatch,
+              applyUrl,
+              postedTime,
+            };
+          });
+        }
+      }
+
       // Backfill any contact info from raw resume text if AI omitted or generalized them
       const rawExt = extractContactAndDetailsFromText(resumeText || '');
       if (resultData.extractedDetails) {
@@ -2208,7 +2340,7 @@ ${resumeText ? resumeText : '[See attached file contents]'}`;
         if (!ext.linkedin && rawExt.linkedin) ext.linkedin = rawExt.linkedin;
         if (!ext.github && rawExt.github) ext.github = rawExt.github;
         if (!ext.summaryBio) {
-          ext.summaryBio = resultData.executiveSummary || `Dynamic ${targetRole || ext.currentRole || 'specialist'} with ${ext.yearsExperience || '3+ years'} driving high-impact technical initiatives.`;
+          ext.summaryBio = resultData.executiveSummary || `${targetRole || ext.currentRole || 'Candidate'}${ext.yearsExperience ? ` (${ext.yearsExperience})` : ''}`;
         }
       }
 
@@ -2305,15 +2437,20 @@ ${resumeText ? resumeText : '[See attached file contents]'}`;
       }
 
       const ai = getGeminiClient();
-      const prompt = `Rewrite the following resume bullet point to maximize impact for the target role "${targetRole || 'Software Professional'}".
-Focus requested: ${focusArea || 'Quantifiable Metrics & Leadership Action Verbs'}
+      const prompt = `Rewrite the following resume bullet point clearly for the target role "${targetRole || 'Software Professional'}".
+Focus requested: ${focusArea || 'Clear Action Verbs & Real Facts'}
+
+STRICT HONESTY RULES:
+- NEVER invent numbers, percentages, user counts, revenue, team sizes, or timeframes that are NOT in the original bullet.
+- If a metric would strengthen the bullet, insert an editable placeholder like "[add your number]".
+- Only use technologies and facts explicitly present in the original bullet.
 
 Original Bullet Point: "${bulletText}"
 
 Provide 3 variations:
-1. Metric-Driven (Adding realistic metric placeholders / percentage impact)
-2. Action & Leadership Driven (Strong active verbs)
-3. Technical Depth (Highlighting architecture, tools, and methodologies)`;
+1. Fact-Based Impact (uses only facts from the input + optional "[add your number]" placeholder)
+2. Clear Action Verbs (strong, honest phrasing appropriate to the role level)
+3. Technical Clarity (cleanly highlights the tools/tasks mentioned in the original bullet)`;
 
       const schema = {
         type: Type.OBJECT,
@@ -2341,7 +2478,7 @@ Provide 3 variations:
           config: {
             responseMimeType: 'application/json',
             responseSchema: schema,
-            temperature: 0.3,
+            temperature: 0.25,
           }
         });
 
@@ -2354,24 +2491,24 @@ Provide 3 variations:
         console.warn('AI bullet rewrite fallback triggered:', aiErr?.message || aiErr);
       }
 
-      // High-quality deterministic fallback if all AI models are saturated
-      const role = targetRole || 'Software Professional';
+      // Honest deterministic fallback — ZERO invented metrics
+      const cleanedBullet = bulletText.replace(/^[\s•\-*]+/, '').trim().replace(/\.$/, '');
       res.json({
         variations: [
           {
-            label: 'Metric-Driven & Scale',
-            rewrittenBullet: `Spearheaded ${bulletText.replace(/^[\s•\-*]+/, '')}, driving a 35% improvement in processing efficiency and scaling throughput to 50,000+ daily transactions.`,
-            keyImprovement: 'Infused concrete percentage metrics and enterprise-grade transaction volumes.'
+            label: 'Fact-Based With Placeholder',
+            rewrittenBullet: `Built and maintained ${cleanedBullet}, achieving [add your number, e.g., users served or time saved — only if true].`,
+            keyImprovement: 'Keeps your original facts intact and marks where you can add a real metric if you have one.'
           },
           {
-            label: 'Action & Leadership Driven',
-            rewrittenBullet: `Orchestrated end-to-end delivery for ${bulletText.replace(/^[\s•\-*]+/, '')}, collaborating across 6 cross-functional stakeholders to accelerate milestone delivery by 3 weeks.`,
-            keyImprovement: 'Emphasized proactive leadership, stakeholder management, and expedited time-to-market.'
+            label: 'Clear Action Verbs',
+            rewrittenBullet: `Developed and improved ${cleanedBullet} to support team goals and deliverable quality.`,
+            keyImprovement: 'Replaces passive wording with direct action verbs without inventing numbers.'
           },
           {
-            label: 'Technical Depth & Architecture',
-            rewrittenBullet: `Architected modern ${role} solutions for ${bulletText.replace(/^[\s•\-*]+/, '')}, implementing robust microservices patterns, automated CI/CD pipelines, and 99.9% uptime reliability.`,
-            keyImprovement: 'Highlighted architectural rigor, modern engineering paradigms, and production reliability.'
+            label: 'Technical Clarity',
+            rewrittenBullet: `Implemented ${cleanedBullet} following clean coding, testing, and version-control practices.`,
+            keyImprovement: 'Frames your actual task cleanly for hiring managers reviewing the role.'
           }
         ]
       });
@@ -2641,15 +2778,15 @@ Target Role: ${targetRole || 'Software Professional'}
       const { targetRole, companyName, resumeDetails, jobDescription, tone } = req.body;
       const ai = getGeminiClient();
 
-      const prompt = `Write a high-converting cover letter for the role of "${targetRole || 'Senior Role'}" at "${companyName || 'Target Company'}".
+      const prompt = `Write an honest, tailored cover letter for the role of "${targetRole || 'Software Role'}" at "${companyName || 'Target Company'}".
 Candidate Profile Details: ${JSON.stringify(resumeDetails || {})}
 Target Job Description: ${jobDescription || 'Standard requirements'}
-Tone Requested: ${tone || 'Executive & Impact-Driven'}
+Tone Requested: ${tone || 'Clear & Professional'}
 
-Generate 3 sections:
-1. Attention-grabbing opening statement connecting candidate's track record to company vision.
-2. Body paragraphs highlighting 2-3 metric-backed achievements and matching skills.
-3. Call to action closing requesting an interview.`;
+STRICT HONESTY RULES:
+- Use ONLY skills, education, and facts present in the Candidate Profile Details.
+- NEVER invent numbers, percentages, active user counts, revenue, or senior titles. If a metric would help, use "[add your number]".
+- Match the tone to the candidate's actual experience level (e.g., student/fresher/junior vs senior).`;
 
       const schema = {
         type: Type.OBJECT,
@@ -2668,7 +2805,7 @@ Generate 3 sections:
           config: {
             responseMimeType: 'application/json',
             responseSchema: schema,
-            temperature: 0.4,
+            temperature: 0.3,
           }
         });
 
@@ -2682,22 +2819,19 @@ Generate 3 sections:
       }
 
       const candidateName = resumeDetails?.candidateName || 'Candidate';
-      const role = targetRole || 'Software Professional';
+      const role = targetRole || 'Software Developer';
       const comp = companyName || 'Target Organization';
+      const skillsList: string[] = Array.isArray(resumeDetails?.detectedSkills)
+        ? resumeDetails.detectedSkills.slice(0, 6)
+        : [];
+      const skillsSentence = skillsList.length > 0
+        ? `Through my coursework and hands-on practice with ${skillsList.join(', ')}, I have built a practical foundation suited to this role.`
+        : `I am eager to apply my skills and continue learning with your team.`;
 
       res.json({
-        coverLetterText: `Dear Hiring Team at ${comp},\n\nI am writing to express my strong interest in the ${role} position. With a solid foundation in modern system development, scalable architecture, and full-lifecycle engineering, I am excited about the opportunity to contribute to ${comp}'s mission.\n\nThroughout my career, I have focused on delivering robust, high-performance solutions that balance engineering excellence with tangible business impact. In my previous work, I architected scalable services supporting thousands of active users, reduced system latency through disciplined caching and database optimization, and collaborated across cross-functional teams to accelerate product release cycles.\n\nI am particularly drawn to ${comp}'s dedication to innovation and quality. I look forward to discussing how my technical background and problem-solving mindset can drive immediate value for your engineering team.\n\nSincerely,\n${candidateName}`,
-        keyHighlightsMentioned: [
-          'Full-lifecycle software engineering and scalable systems',
-          'Performance optimization and latency reductions',
-          'Cross-functional leadership and agile execution'
-        ],
-        matchingKeywordsIncluded: [
-          'System Architecture',
-          'Agile Delivery',
-          'Performance Optimization',
-          role
-        ]
+        coverLetterText: `Dear Hiring Team at ${comp},\n\nI am writing to express my interest in the ${role} position at ${comp}. ${skillsSentence}\n\n[Add a specific project or achievement here — include real numbers only if true, e.g., what you built and what you learned.]\n\nI would welcome the opportunity to discuss how my background and willingness to learn can contribute to your team.\n\nSincerely,\n${candidateName}`,
+        keyHighlightsMentioned: skillsList.length > 0 ? skillsList.slice(0, 4) : ['Interest in the role', 'Willingness to learn'],
+        matchingKeywordsIncluded: [...skillsList.slice(0, 4), role],
       });
     } catch (err: any) {
       console.error('Error generating cover letter:', err);
@@ -2796,35 +2930,27 @@ Provide:
   app.post('/api/generate-linkedin-post', async (req, res) => {
     if (!checkAndIncrementDailyUsage(req, res)) return;
     try {
-      const { postType, topic, authorName, authorRole, linkedinUrl, resumeDetails, tone } = req.body;
-      const ai = getGeminiClient();
+      const { postType, topic, authorName, authorRole, linkedinUrl, resumeDetails, tone } = req.body || {};
 
-      const candidate = authorName || resumeDetails?.candidateName || 'J Siddartha';
-      const role = authorRole || resumeDetails?.currentRole || 'Senior Full-Stack Engineer & AI Developer';
+      const candidate = authorName || resumeDetails?.candidateName || 'Candidate';
+      const role = authorRole || resumeDetails?.currentRole || 'Developer';
+      const skills: string[] = Array.isArray(resumeDetails?.detectedSkills)
+        ? resumeDetails.detectedSkills.slice(0, 5)
+        : [];
+      const cleanTopic = String(topic || `Learning and building projects as a ${role}`).trim();
 
-      const prompt = `You are a viral LinkedIn Tech Influencer and Executive Personal Branding Specialist.
-Create an engaging, viral-ready LinkedIn Post with an accompanying custom visual banner graphic concept for "${candidate}" (${role}).
+      const prompt = `Create an engaging, honest LinkedIn Post with an accompanying visual banner graphic concept for "${candidate}" (${role}).
 
-LinkedIn Reference Profile / Handle: ${linkedinUrl || 'User LinkedIn Account'}
-Post Goal / Type: ${postType || 'Project Showcase & Technical Deep Dive'}
-Topic / Specific Achievement to Share: ${topic || 'Building an AI-Powered Full-Stack Career Intelligence Engine with Real-Time Analytics'}
-Desired Tone: ${tone || 'Inspiring, Technical, and Professional'}
-Candidate Background Context: ${JSON.stringify(resumeDetails || {})}
+LinkedIn Profile: ${linkedinUrl || 'Not specified'}
+Post Goal / Type: ${postType || 'Project Showcase'}
+Topic: ${cleanTopic}
+Desired Tone: ${tone || 'Clear, Honest, and Professional'}
+Candidate Skills: ${skills.join(', ') || 'See topic'}
 
-Generate:
-1. "hookHeadline": A high-converting line 1 hook that stops scroll in the LinkedIn feed.
-2. "postText": The full LinkedIn post body with clean paragraph spacing, storytelling emojis, metric callouts, line breaks, and clear engagement CTA at the bottom.
-3. "hashtags": Array of 5-8 relevant trending tech & career hashtags.
-4. "bannerGraphic": Object defining the visual card/image to display alongside the post:
-   - "bannerTitle": Bold main title for the image graphic
-   - "bannerSubtitle": Subtitle summarizing the core takeaway or metric
-   - "visualTheme": "dark-cyber" | "gradient-blue" | "minimal-white" | "tech-purple"
-   - "featuredBadges": Array of 3 key skill or tech badges to display on the graphic
-   - "codeSnippetOrQuote": Optional code block or pull-quote to display on the visual banner
-5. "engagementMetrics":
-   - "estimatedReachScore": Number from 80 to 99 representing predicted algorithm performance
-   - "recommendedPostTime": Best time/day to publish for maximum engagement
-   - "targetAudience": Primary audience demographic (e.g. Hiring Managers, Senior Tech Leaders, Recruiters)`;
+STRICT HONESTY RULES:
+- DO NOT invent fake metrics, traffic numbers (like "10M events/day"), percentages (like "64% faster"), or seniority claims.
+- Match the voice to the candidate's role level (${role}).
+- Use clean paragraph spacing and a simple call to action.`;
 
       const schema = {
         type: Type.OBJECT,
@@ -2857,18 +2983,19 @@ Generate:
       };
 
       try {
+        const ai = getGeminiClient();
         const response = await safeGenerateContent(ai, {
           model: 'gemini-3.1-flash-lite',
           contents: prompt,
           config: {
             responseMimeType: 'application/json',
             responseSchema: schema,
-            temperature: 0.5,
+            temperature: 0.45,
           }
         });
 
         const parsed = JSON.parse(response?.text || '{}');
-        if (parsed?.hookHeadline) {
+        if (parsed?.hookHeadline && parsed?.postText) {
           res.json(parsed);
           return;
         }
@@ -2876,27 +3003,33 @@ Generate:
         console.warn('AI LinkedIn post fallback triggered:', aiErr?.message || aiErr);
       }
 
-      // High quality fallback response if API limit/offline
+      // Clean, honest deterministic fallback (no fake 10M+ or 64% claims)
+      const badges = skills.length > 0 ? skills.slice(0, 3) : [role, 'Learning in Public', 'Career Growth'];
+      const hashtags = [
+        ...skills.slice(0, 4).map((s) => `#${s.replace(/[^a-zA-Z0-9]/g, '')}`).filter((t) => t.length > 1),
+        '#CareerGrowth',
+        '#SoftwareDevelopment',
+      ];
       res.json({
-        hookHeadline: '🚀 0 to 10M events/day: What I learned building a real-time full-stack AI engine.',
-        postText: `Engineering leadership isn't just about writing code—it's about architecting systems that scale gracefully under pressure.\n\nOver the past few weeks, I’ve been deep in the trenches refining an AI-driven platform that processes complex career analytics with sub-50ms latency.\n\nHere are 3 critical lessons I learned along the way:\n\n1️⃣ Caching is King: Shifting high-frequency read queries to Redis reduced database round-trips by 64%.\n2️⃣ Async Decoupling: Event queues prevented API bottlenecking during heavy traffic spikes.\n3️⃣ Clean UX Matters: Developers and recruiters alike respond best to clean, accessible UI hierarchy.\n\nSpecial thanks to my team and mentors for the support! What's your go-to strategy for latency optimization?\n\n#Engineering #FullStack #SystemDesign #React #NodeJS #AI`,
-        hashtags: ['#FullStack', '#SystemDesign', '#SoftwareEngineering', '#React', '#AI', '#CareerGrowth'],
+        hookHeadline: `Sharing a milestone on my journey as a ${role}`,
+        postText: `Recently, I've been focusing on: ${cleanTopic}.\n\nAs a ${role}, documenting what I build and learn has been one of the best ways to sharpen my fundamentals.\n\nA few takeaways from this work:\n• Break problems down into small, testable steps.\n• Write clean code and ask for feedback early.\n• Keep practicing with real projects${skills.length > 0 ? ` using ${skills.slice(0, 3).join(', ')}` : ''}.\n\nIf you're hiring or mentoring in this space, I'd love to connect and hear your advice! (Edit this draft to add your own specific details before posting.)`,
+        hashtags: Array.from(new Set(hashtags)),
         bannerGraphic: {
-          bannerTitle: 'Scaling Real-Time AI Systems',
-          bannerSubtitle: 'Lessons Learned from Sub-50ms Latency Architecture',
-          visualTheme: 'dark-cyber',
-          featuredBadges: ['React & TypeScript', 'Node.js & Redis', 'Gemini AI API'],
-          codeSnippetOrQuote: 'const latency = await measureExecutionTime(aiPipeline); // 42ms'
+          bannerTitle: cleanTopic.slice(0, 48),
+          bannerSubtitle: `${candidate} • ${role}`,
+          visualTheme: 'gradient-blue',
+          featuredBadges: badges,
+          codeSnippetOrQuote: `"Consistent progress beats perfection."`
         },
         engagementMetrics: {
-          estimatedReachScore: 92,
-          recommendedPostTime: 'Tuesday at 9:00 AM EST',
-          targetAudience: 'Engineering Directors, Tech Lead Recruiters & Peer Developers'
+          estimatedReachScore: 80,
+          recommendedPostTime: 'Tuesday or Wednesday, 9:00–11:00 AM local time',
+          targetAudience: `Recruiters, Hiring Managers, and Peer ${role}s`
         }
       });
     } catch (err: any) {
       console.error('Error generating LinkedIn post:', err);
-      res.status(500).json({ error: 'Failed to generate post.' });
+      res.status(500).json({ error: err?.message || 'Failed to generate LinkedIn post. Please try again.' });
     }
   });
 
@@ -2919,16 +3052,14 @@ Generate:
         resumeDetails
       } = req.body;
 
-      const candidate = candidateName || resumeDetails?.candidateName || 'J Siddartha';
-      const role = targetRole || resumeDetails?.currentRole || 'Senior Full-Stack & AI Systems Architect';
-      const exp = experienceLevel || resumeDetails?.yearsExperience || '5+ Years';
+      const candidate = candidateName || resumeDetails?.candidateName || 'Candidate';
+      const role = targetRole || resumeDetails?.currentRole || 'Job Seeker';
+      const exp = experienceLevel || resumeDetails?.yearsExperience || '';
 
-      const ai = getGeminiClient();
-
-      const prompt = `You are an elite Tech Portfolio Architect and Executive Brand Strategist.
-Create an exhaustive, high-converting Developer & Tech Portfolio Website data model for candidate "${candidate}".
+      const prompt = `Create an honest Developer & Tech Portfolio Website data model strictly from the candidate's provided data below.
+Candidate Name: "${candidate}"
 Target Role: "${role}"
-Experience: "${exp}"
+Experience: "${exp || 'Not specified'}"
 Selected Aesthetic Theme: "${theme}"
 Tone: "${tone}"
 Candidate Background Context: ${JSON.stringify(resumeDetails || {})}
@@ -2936,18 +3067,10 @@ Skills Provided: ${(skills || []).join(', ')}
 Key Projects Context: ${JSON.stringify(projects || [])}
 Custom Bio Prompt: "${bio || ''}"
 
-Return a comprehensive JSON portfolio structure with:
-1. "hero": name, title, tagline, availabilityBadge, summaryBio (2 engaging sentences).
-2. "about":
-   - "story": 2-3 paragraph first-person engineering story.
-   - "stats": 4 quantifiable metric items with { label, value, detail }.
-   - "corePhilosophies": 3 core engineering principles or work values.
-3. "featuredProjects": EXACTLY 4 production-grade projects with { title, subtitle, description, architectureHighlights (3 items), techStack (5-7 tags), liveDemoUrl, githubUrl, metricImpact }.
-4. "categorizedSkills": 4 categories (e.g. Core Languages, Frontend, Backend & Cloud, DevOps/AI) with 6-8 skills each.
-5. "experienceTimeline": 2-3 chronological career roles with { period, role, company, achievements (3 items) }.
-6. "testimonials": 2 peer or executive recommendation quotes with { quote, author, roleCompany }.
-7. "contact": email, linkedin, github, callToAction message.
-8. "seo": title, description, keywords array, ogTitle, ogDescription.`;
+STRICT HONESTY RULES:
+- Use ONLY the candidate's real name, role, skills, email, links, and projects provided above.
+- NEVER invent fake metrics (no "10M+ users", "$1.2M ARR", "99.9% uptime"), fake employers, fake projects, or fake testimonials from named people.
+- Return empty arrays [] for "testimonials", "experienceTimeline", or "featuredProjects" if no real data for them was provided.`;
 
       const schema = {
         type: Type.OBJECT,
@@ -3064,18 +3187,21 @@ Return a comprehensive JSON portfolio structure with:
       let portfolioResult: any = null;
 
       try {
+        const ai = getGeminiClient();
         const response = await safeGenerateContent(ai, {
           model: 'gemini-3.1-flash-lite',
           contents: prompt,
           config: {
             responseMimeType: 'application/json',
             responseSchema: schema,
-            temperature: 0.4,
+            temperature: 0.3,
           }
         });
 
         const parsed = JSON.parse(response?.text || '{}');
-        if (parsed?.hero && parsed?.featuredProjects?.length > 0) {
+        if (parsed?.hero?.name) {
+          // Never allow AI to return fabricated testimonials unless candidate supplied them
+          parsed.testimonials = [];
           portfolioResult = parsed;
         }
       } catch (aiErr: any) {
@@ -5110,64 +5236,7 @@ Always answer ANY career, job market, resume, portfolio, technical concept, lead
     createdAt: string;
   }
 
-  const reviewsDb: PlatformReview[] = [
-    {
-      id: 'rev_101',
-      userName: 'Elena Rostova',
-      userRole: 'Staff Software Architect',
-      avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
-      rating: 5,
-      featureTag: 'ATS Resume Optimization',
-      title: 'Boosted my ATS match score from 42% to 94%',
-      comment: 'The bullet rewrite studio and hiring manager assessment were absolute game changers. It pinpointed exact system design keywords missing from my staff engineer resume. I received 4 recruiter callbacks within 72 hours!',
-      companyLanded: 'Landed Staff Architect Role',
-      isVerified: true,
-      helpfulCount: 38,
-      createdAt: new Date(Date.now() - 3 * 86400000).toISOString(),
-    },
-    {
-      id: 'rev_102',
-      userName: 'Marcus Chen',
-      userRole: 'Senior Product Manager',
-      avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-      rating: 5,
-      featureTag: 'AI Mock Interview Studio',
-      title: 'Practiced system design questions before my final loop',
-      comment: 'The interactive AI voice mock interviewer felt remarkably like an actual FAANG hiring manager. The real-time evaluation gave me immediate confidence on STAR metric storytelling.',
-      companyLanded: 'Landed Senior PM at FinTech Leader',
-      isVerified: true,
-      helpfulCount: 29,
-      createdAt: new Date(Date.now() - 5 * 86400000).toISOString(),
-    },
-    {
-      id: 'rev_103',
-      userName: 'Aaliyah Vance',
-      userRole: 'Lead Cloud Security Specialist',
-      avatarUrl: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
-      rating: 5,
-      featureTag: 'Cover Letter Builder',
-      title: 'Generated tailored executive cover letters in seconds',
-      comment: 'Instead of spending hours tweaking cover letters for each enterprise application, CareerPlus+ customized my narrative perfectly to match key security compliance requirements.',
-      companyLanded: 'Landed Cloud Security Lead',
-      isVerified: true,
-      helpfulCount: 24,
-      createdAt: new Date(Date.now() - 8 * 86400000).toISOString(),
-    },
-    {
-      id: 'rev_104',
-      userName: 'David Miller',
-      userRole: 'Principal Data Engineer',
-      avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      rating: 4,
-      featureTag: 'Salary Evaluator & Growth',
-      title: 'Gave me exact market salary leverage in negotiations',
-      comment: 'The salary benchmark tool gave me precision data for my tier location. I used the negotiation talking points to secure an extra $25k in base equity!',
-      companyLanded: 'Landed Principal Engineer',
-      isVerified: true,
-      helpfulCount: 19,
-      createdAt: new Date(Date.now() - 12 * 86400000).toISOString(),
-    }
-  ];
+  const reviewsDb: PlatformReview[] = [];
 
   // GET REVIEWS
   app.get('/api/reviews', (_req, res) => {

@@ -1,5 +1,5 @@
-import React from 'react';
-import { TrendingUp, Award, DollarSign, Calendar, ArrowUpRight, Compass, Shield, CheckCircle, Briefcase, Zap } from 'lucide-react';
+import React, { useState } from 'react';
+import { TrendingUp, Award, DollarSign, IndianRupee, Calendar, ArrowUpRight, Compass, CheckCircle, Briefcase, Zap } from 'lucide-react';
 import { ResumeAnalysisResult } from '../types';
 
 interface CareerPathwaysViewProps {
@@ -7,8 +7,31 @@ interface CareerPathwaysViewProps {
   targetRole: string;
 }
 
+type CurrencyCode = 'INR' | 'USD';
+
+function getIndiaEstimateForRole(title: string, fallbackRange: string, isReach: boolean): string {
+  const lower = title.toLowerCase();
+  if (fallbackRange.includes('₹') || fallbackRange.toLowerCase().includes('lpa')) {
+    return fallbackRange;
+  }
+  if (/\b(intern|trainee)\b/.test(lower)) return '₹2 – 5 LPA (or stipend)';
+  if (/\b(fresher|entry|graduate)\b/.test(lower)) return '₹4 – 8 LPA';
+  if (/\b(junior|jr\.?|associate)\b/.test(lower)) return isReach ? '₹8 – 15 LPA' : '₹5 – 12 LPA';
+  if (/\b(staff|principal|architect|director|vp|head)\b/.test(lower)) return '₹35 – 75 LPA';
+  if (/\b(senior|sr\.?|lead|manager)\b/.test(lower)) return isReach ? '₹28 – 55 LPA' : '₹20 – 40 LPA';
+  return isReach ? '₹16 – 30 LPA' : '₹10 – 22 LPA';
+}
+
 export const CareerPathwaysView: React.FC<CareerPathwaysViewProps> = ({ result, targetRole }) => {
   const { immediateNextRoles, reachRoles, longTermPath } = result.careerSuggestions;
+  const [currency, setCurrency] = useState<CurrencyCode>('INR');
+
+  const formatSalary = (title: string, rawRange: string, isReach = false) => {
+    if (currency === 'INR') {
+      return getIndiaEstimateForRole(title, rawRange, isReach);
+    }
+    return rawRange;
+  };
 
   return (
     <div className="space-y-8">
@@ -23,8 +46,36 @@ export const CareerPathwaysView: React.FC<CareerPathwaysViewProps> = ({ result, 
             Personalized Career Paths
           </h2>
           <p className="text-slate-600 text-xs sm:text-sm mt-1">
-            Data-backed career options tailored to your candidate skill baseline and experience.
+            Suggested next steps aligned with your target role ({targetRole}) and current skills. Salary figures are approximate market estimates.
           </p>
+        </div>
+
+        {/* Currency Toggle */}
+        <div className="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200 shrink-0 self-start md:self-center">
+          <button
+            type="button"
+            onClick={() => setCurrency('INR')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center space-x-1 ${
+              currency === 'INR'
+                ? 'bg-[#001F56] text-white shadow-xs'
+                : 'text-slate-700 hover:text-slate-900'
+            }`}
+          >
+            <IndianRupee className="w-3.5 h-3.5" />
+            <span>INR (₹)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setCurrency('USD')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center space-x-1 ${
+              currency === 'USD'
+                ? 'bg-[#001F56] text-white shadow-xs'
+                : 'text-slate-700 hover:text-slate-900'
+            }`}
+          >
+            <DollarSign className="w-3.5 h-3.5" />
+            <span>USD ($)</span>
+          </button>
         </div>
       </div>
 
@@ -50,8 +101,10 @@ export const CareerPathwaysView: React.FC<CareerPathwaysViewProps> = ({ result, 
                 <p className="text-xs text-slate-600 mt-2 leading-relaxed">{role.rationale}</p>
               </div>
               <div className="sm:text-right shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-100">
-                <span className="text-sm font-bold text-slate-900">{role.salaryRange}</span>
-                <p className="text-[10px] text-slate-400 uppercase font-semibold">Est. Salary Range</p>
+                <span className="text-sm font-bold text-slate-900">{formatSalary(role.title, role.salaryRange, false)}</span>
+                <p className="text-[10px] text-slate-400 uppercase font-semibold">
+                  Est. {currency === 'INR' ? 'India' : 'Global/US'} Range
+                </p>
               </div>
             </div>
           ))}
@@ -62,7 +115,7 @@ export const CareerPathwaysView: React.FC<CareerPathwaysViewProps> = ({ result, 
       <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
         <div className="flex items-center space-x-2 border-b border-slate-100 pb-3">
           <Award className="w-5 h-5 text-blue-600" />
-          <h3 className="font-bold text-slate-900 text-base">Reach & High-Growth Stretch Roles</h3>
+          <h3 className="font-bold text-slate-900 text-base">Reach &amp; High-Growth Stretch Roles</h3>
         </div>
 
         <div className="space-y-3">
@@ -83,8 +136,10 @@ export const CareerPathwaysView: React.FC<CareerPathwaysViewProps> = ({ result, 
                 <p className="text-xs text-slate-600 mt-2 leading-relaxed">{role.rationale}</p>
               </div>
               <div className="sm:text-right shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-100">
-                <span className="text-sm font-bold text-slate-900">{role.salaryRange}</span>
-                <p className="text-[10px] text-slate-400 uppercase font-semibold">Est. Salary Range</p>
+                <span className="text-sm font-bold text-slate-900">{formatSalary(role.title, role.salaryRange, true)}</span>
+                <p className="text-[10px] text-slate-400 uppercase font-semibold">
+                  Est. {currency === 'INR' ? 'India' : 'Global/US'} Range
+                </p>
               </div>
             </div>
           ))}
@@ -96,8 +151,8 @@ export const CareerPathwaysView: React.FC<CareerPathwaysViewProps> = ({ result, 
         <div className="flex items-center space-x-2 border-b border-slate-100 pb-4 mb-6">
           <Calendar className="w-5 h-5 text-blue-600" />
           <div>
-            <h3 className="font-bold text-slate-900 text-base">3-Year Executive Pathway</h3>
-            <p className="text-xs text-slate-500">Step-by-step career escalation timeline and milestone competencies</p>
+            <h3 className="font-bold text-slate-900 text-base">3-Year Career Pathway</h3>
+            <p className="text-xs text-slate-500">Step-by-step career progression timeline and milestone competencies</p>
           </div>
         </div>
 
@@ -134,3 +189,4 @@ export const CareerPathwaysView: React.FC<CareerPathwaysViewProps> = ({ result, 
     </div>
   );
 };
+

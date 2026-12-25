@@ -70,7 +70,7 @@ export const CoverLetterGenerator: React.FC<CoverLetterGeneratorProps> = ({
             Tailored Cover Letter Generator
           </h2>
           <p className="text-slate-600 text-xs sm:text-sm mt-1">
-            Generate high-converting, metric-backed cover letters specifically aligned with your target role ({targetRole}).
+            Generate honest cover letter drafts aligned with your real resume skills and target role ({targetRole}). <strong>Only add metrics that are true.</strong>
           </p>
         </div>
       </div>

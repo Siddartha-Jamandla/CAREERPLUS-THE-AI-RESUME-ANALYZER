@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { FOUNDER_CONFIG } from '../config/brand';
 import {
   Share2,
   Sparkles,
@@ -68,17 +69,19 @@ export const LinkedInOptimizer: React.FC<LinkedInOptimizerProps> = ({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  // Candidate Branding Details dynamically prioritized from logged-in currentUser
-  const candidateName = currentUser?.name || analysis?.extractedDetails?.candidateName || 'Siddartha Jamandla';
-  const candidateRole = currentUser?.targetRole || targetRole || analysis?.extractedDetails?.currentRole || 'AIML Engineer & AI Systems Architect';
+  // Candidate Branding Details strictly from logged-in currentUser or analyzed resume
+  const candidateName = currentUser?.name || analysis?.extractedDetails?.candidateName || 'Candidate';
+  const candidateRole = currentUser?.targetRole || targetRole || analysis?.extractedDetails?.currentRole || 'Job Seeker';
 
   // LinkedIn Post Generator State
   const [linkedinUrl, setLinkedinUrl] = useState<string>(
-    currentUser?.linkedinUrl || 'https://www.linkedin.com/in/siddartha-jamandla-97350b384'
+    currentUser?.linkedinUrl || analysis?.extractedDetails?.linkedin || FOUNDER_CONFIG.linkedinUrl
   );
   const [postType, setPostType] = useState<string>('Project Showcase & Technical Deep Dive');
   const [topic, setTopic] = useState<string>(
-    'Architecting a high-throughput AI Career Intelligence Engine with sub-50ms latency using React, Node.js & Redis'
+    analysis?.extractedDetails?.detectedSkills?.length
+      ? `Sharing what I have been learning and building with ${analysis.extractedDetails.detectedSkills.slice(0, 4).join(', ')} as a ${candidateRole}`
+      : `Sharing my journey and recent learning projects as a ${candidateRole}`
   );
   const [tone, setTone] = useState<string>('Inspiring, Technical, and Professional');
   const [isGeneratingPost, setIsGeneratingPost] = useState<boolean>(false);
@@ -154,23 +157,31 @@ export const LinkedInOptimizer: React.FC<LinkedInOptimizerProps> = ({
       });
 
       if (!response.ok) {
-        throw new Error('Failed to generate LinkedIn post.');
+        let serverMsg = 'Failed to generate LinkedIn post. Please try again.';
+        try {
+          const errBody = await response.json();
+          if (errBody?.error) serverMsg = errBody.error;
+        } catch {}
+        throw new Error(serverMsg);
       }
 
       const data = await response.json();
+      if (!data?.postText) {
+        throw new Error('The generator returned an empty draft. Please retry.');
+      }
       setGeneratedPost(data);
       if (data.bannerGraphic?.visualTheme) {
         setSelectedTheme(data.bannerGraphic.visualTheme as any);
       }
       setStatusNotice({
         type: 'success',
-        message: 'Viral LinkedIn post and graphic banner synthesized!'
+        message: 'LinkedIn post draft and banner generated! Review and edit any details so they match your real work.'
       });
     } catch (err: any) {
       console.error(err);
       setStatusNotice({
         type: 'error',
-        message: err.message || 'Error generating LinkedIn post.'
+        message: err?.message || 'Error generating LinkedIn post. Please retry.'
       });
     } finally {
       setIsGeneratingPost(false);
@@ -296,12 +307,23 @@ export const LinkedInOptimizer: React.FC<LinkedInOptimizerProps> = ({
             )}
             <span>{statusNotice.message}</span>
           </div>
-          <button
-            onClick={() => setStatusNotice(null)}
-            className="text-[11px] underline opacity-75 hover:opacity-100 cursor-pointer ml-4"
-          >
-            Dismiss
-          </button>
+          <div className="flex items-center space-x-3 ml-4 shrink-0">
+            {statusNotice.type === 'error' && activeTab === 'post-generator' && (
+              <button
+                onClick={handleGeneratePost}
+                disabled={isGeneratingPost}
+                className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold cursor-pointer"
+              >
+                Retry
+              </button>
+            )}
+            <button
+              onClick={() => setStatusNotice(null)}
+              className="text-[11px] underline opacity-75 hover:opacity-100 cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
         </div>
       )}
 

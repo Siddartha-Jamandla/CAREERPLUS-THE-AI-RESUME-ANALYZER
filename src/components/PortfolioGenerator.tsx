@@ -52,24 +52,97 @@ export const PortfolioGenerator: React.FC<PortfolioGeneratorProps> = ({
   targetRole,
   onNavigateBack
 }) => {
-  // Candidate identity derivation
-  const resolvedName = currentUser?.name || analysisData?.extractedDetails?.candidateName || 'J Siddartha';
-  const resolvedRole = currentUser?.targetRole || targetRole || analysisData?.extractedDetails?.currentRole || 'Senior Full-Stack & AI Systems Architect';
-  const resolvedEmail = currentUser?.email || analysisData?.extractedDetails?.email || 'siddartha@example.com';
-  const resolvedGithub = currentUser?.githubUrl || 'https://github.com/Siddartha-Jamandla';
-  const resolvedLinkedin = currentUser?.linkedinUrl || 'https://www.linkedin.com/in/siddartha-jamandla-97350b384';
-  const resolvedExp = currentUser?.yearsOfExperience || analysisData?.extractedDetails?.yearsExperience || '5+ Years';
+  // Candidate identity derivation strictly from current user / analyzed resume (no hardcoded owner data)
+  const resolvedName = analysisData?.extractedDetails?.candidateName || currentUser?.name || '';
+  const resolvedRole = targetRole || analysisData?.extractedDetails?.currentRole || currentUser?.targetRole || '';
+  const resolvedEmail = analysisData?.extractedDetails?.email || currentUser?.email || '';
+  const resolvedGithub = analysisData?.extractedDetails?.github || currentUser?.githubUrl || '';
+  const resolvedLinkedin = analysisData?.extractedDetails?.linkedin || currentUser?.linkedinUrl || '';
+  const resolvedExp = analysisData?.extractedDetails?.yearsExperience || currentUser?.yearsOfExperience || '';
+  const resolvedSkills: string[] = Array.from(
+    new Set<string>(
+      ((analysisData?.extractedDetails?.detectedSkills || currentUser?.skills || []) as unknown[])
+        .map((s) => String(s || '').trim())
+        .filter(Boolean)
+    )
+  );
 
-  const defaultSlug = (currentUser?.name || resolvedName || 'portfolio')
+  const buildHonestInitialPortfolio = (): AiGeneratedPortfolio => {
+    const bioText = analysisData?.extractedDetails?.summaryBio || currentUser?.bio || '';
+    const stats = [];
+    if (resolvedExp) stats.push({ label: 'Experience Level', value: resolvedExp, detail: 'From your resume/profile' });
+    if (resolvedSkills.length > 0) stats.push({ label: 'Skills Listed', value: String(resolvedSkills.length), detail: 'Extracted from your resume' });
+    const groupedSkills = (() => {
+      if (resolvedSkills.length === 0) return [];
+      const groups: Record<string, string[]> = {
+        'Languages & Databases': [],
+        'Frontend & UI': [],
+        'Backend & Cloud': [],
+        'Tools & Other Skills': [],
+      };
+      for (const s of resolvedSkills) {
+        const l = s.toLowerCase();
+        if (/^(python|javascript|typescript|java|c\+\+|c#|c|go|rust|php|ruby|sql|postgresql|mysql|sqlite|mongodb|redis|bash)$/.test(l)) {
+          groups['Languages & Databases'].push(s);
+        } else if (/^(html|css|react|next\.js|vue\.js|angular|tailwind|bootstrap|redux|sass|figma)/.test(l)) {
+          groups['Frontend & UI'].push(s);
+        } else if (/^(node\.js|express|django|flask|fastapi|spring|rest|graphql|docker|kubernetes|aws|gcp|azure|ci\/cd|terraform)/.test(l)) {
+          groups['Backend & Cloud'].push(s);
+        } else {
+          groups['Tools & Other Skills'].push(s);
+        }
+      }
+      return Object.entries(groups)
+        .filter(([, list]) => list.length > 0)
+        .map(([category, skills]) => ({ category, skills }));
+    })();
+
+    return {
+      hero: {
+        name: resolvedName || 'Your Name',
+        title: resolvedRole || 'Your Target Role',
+        tagline: resolvedSkills.length > 0
+          ? `Building projects with ${resolvedSkills.slice(0, 5).join(', ')}.`
+          : 'Add a short tagline describing your focus and goals.',
+        availabilityBadge: 'Open to Opportunities',
+        summaryBio: bioText || 'Add your real summary bio here. Only include facts and achievements that are true.'
+      },
+      about: {
+        story: bioText || '',
+        stats,
+        corePhilosophies: []
+      },
+      featuredProjects: [],
+      categorizedSkills: groupedSkills,
+      experienceTimeline: [],
+      testimonials: [],
+      contact: {
+        email: resolvedEmail,
+        linkedin: resolvedLinkedin,
+        github: resolvedGithub,
+        callToAction: 'Feel free to reach out to discuss opportunities or collaborations.'
+      },
+      seo: {
+        title: `${resolvedName || 'Candidate'} | ${resolvedRole || 'Developer'} Portfolio`,
+        description: bioText || `Portfolio for ${resolvedName || 'Candidate'}.`,
+        keywords: resolvedSkills,
+        ogTitle: `${resolvedName || 'Candidate'} — ${resolvedRole || 'Portfolio'}`,
+        ogDescription: bioText || `Portfolio for ${resolvedName || 'Candidate'}.`
+      }
+    };
+  };
+
+  const defaultSlug = (resolvedName || 'my-portfolio')
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'portfolio';
+    .replace(/^-+|-+$/g, '') || 'my-portfolio';
 
   const [activeTheme, setActiveTheme] = useState<'modern' | 'minimal' | 'neo' | 'cyber'>('modern');
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [activeTab, setActiveTab] = useState<'preview' | 'edit' | 'seo' | 'code' | 'deploy'>('preview');
-  
+  const [hasReviewedContent, setHasReviewedContent] = useState<boolean>(false);
+
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [generationStep, setGenerationStep] = useState<string>('');
   const [statusNotice, setStatusNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -85,183 +158,31 @@ export const PortfolioGenerator: React.FC<PortfolioGeneratorProps> = ({
   const [showQrCode, setShowQrCode] = useState<boolean>(false);
 
   // Focus and tone customization options
-  const [selectedFocus, setSelectedFocus] = useState<string>('Full-Stack & Cloud Architecture');
-  const [selectedTone, setSelectedTone] = useState<string>('engineering-innovator');
+  const [selectedFocus, setSelectedFocus] = useState<string>(resolvedRole || 'Software Development');
+  const [selectedTone, setSelectedTone] = useState<string>('clear-and-honest');
   const [customBioPrompt, setCustomBioPrompt] = useState<string>(
-    currentUser?.bio || 'Architecting distributed high-throughput web applications with sub-50ms latency.'
+    analysisData?.extractedDetails?.summaryBio || currentUser?.bio || ''
   );
 
-  // Initial portfolio data model
-  const [portfolio, setPortfolio] = useState<AiGeneratedPortfolio>(() => ({
-    hero: {
-      name: resolvedName,
-      title: resolvedRole,
-      tagline: 'Architecting scalable cloud systems, distributed APIs, and production-grade AI applications.',
-      availabilityBadge: 'Available for Senior Roles & Architecture Consulting',
-      summaryBio: `Passionate engineer with ${resolvedExp} of hands-on expertise delivering resilient microservices, high-concurrency cloud pipelines, and AI product engines.`
-    },
-    about: {
-      story: `Over the past ${resolvedExp}, I have driven technical initiatives scaling web services from initial prototypes to millions of requests. I believe the best engineering strikes an elegant balance between architectural rigor, developer velocity, and delightfully fast user experiences.`,
-      stats: [
-        { label: 'Years of Experience', value: resolvedExp, detail: 'Enterprise & startup systems' },
-        { label: 'Systems Scaled', value: '10M+', detail: 'Daily event throughput' },
-        { label: 'Cloud Releases', value: '150+', detail: 'Zero-downtime CI/CD deploys' },
-        { label: 'Test Coverage', value: '99.2%', detail: 'Production test suite passing' }
-      ],
-      corePhilosophies: [
-        'Pragmatic Architecture: Solve real problems simply before reaching for distributed complexity.',
-        'Observability First: Systems you cannot monitor are systems waiting to fail.',
-        'Continuous Craftsmanship: Clean code and modular interfaces unlock long-term engineering velocity.'
-      ]
-    },
-    featuredProjects: [
-      {
-        title: 'CareerPlus+ - High-Throughput AI Resume Analyzer',
-        subtitle: 'Enterprise Career Analytics & Mock Interview Platform',
-        description: 'Engineered a real-time career platform analyzing ATS compatibility, STAR mock interview simulations, and live video analysis with sub-50ms API response times.',
-        architectureHighlights: [
-          'Implemented Redis multi-tier caching reducing database load by 64%',
-          'Built custom WebRTC voice analyzer detecting candidate speech pacing and filler metrics',
-          'Automated CI/CD deployment pipelines on containerized cloud infrastructure'
-        ],
-        techStack: ['React', 'TypeScript', 'Node.js', 'Express', 'Redis', 'Gemini AI API', 'Docker'],
-        liveDemoUrl: 'https://careerplus.site',
-        githubUrl: resolvedGithub,
-        metricImpact: 'Processed 50,000+ resumes with 99.4% parser accuracy and zero memory leaks.'
-      },
-      {
-        title: 'CloudMesh Distributed Event Orchestrator',
-        subtitle: 'Microservice Event Streaming & Task Queue',
-        description: 'Designed a fault-tolerant asynchronous event queue managing background worker tasks with at-least-once delivery guarantees and dead-letter retry queues.',
-        architectureHighlights: [
-          'Constructed rate-limiting token bucket algorithms guarding downstream services',
-          'Integrated distributed OpenTelemetry tracing across 12 microservices',
-          'Achieved automatic failover across multi-zone cloud instances'
-        ],
-        techStack: ['Go', 'TypeScript', 'PostgreSQL', 'Docker', 'Kubernetes', 'Prometheus'],
-        liveDemoUrl: resolvedGithub,
-        githubUrl: resolvedGithub,
-        metricImpact: 'Handled 12,000 sustained RPS with p99 latency capped under 24ms.'
-      },
-      {
-        title: 'Nexus UI Design System & Component Library',
-        subtitle: 'Accessible Enterprise React Architecture',
-        description: 'Authored an accessible, zero-runtime-overhead design system with fluid typography, WCAG AA compliance, and modular component token architecture.',
-        architectureHighlights: [
-          'Built 45+ headless polymorphic components with Radix & Tailwind',
-          'Integrated automated visual regression testing using Playwright',
-          'Decreased overall bundle size by 35% through tree-shaking optimizations'
-        ],
-        techStack: ['React', 'Tailwind CSS', 'Storybook', 'Vite', 'TypeScript'],
-        liveDemoUrl: resolvedGithub,
-        githubUrl: resolvedGithub,
-        metricImpact: 'Adopted across 6 cross-functional engineering teams, saving 120+ sprint hours.'
-      },
-      {
-        title: 'OmniSearch Vector Semantic Knowledge Engine',
-        subtitle: 'Retrieval-Augmented Generation Knowledge Base',
-        description: 'Created a semantic search engine combining dense vector embeddings and BM25 sparse keyword ranking for technical documentation indexing.',
-        architectureHighlights: [
-          'Designed hybrid search ranking scoring with reciprocal rank fusion (RRF)',
-          'Implemented incremental document chunking with background re-indexing workers',
-          'Deployed streaming response pipelines with client-side chunk decoding'
-        ],
-        techStack: ['Python', 'FastAPI', 'Qdrant Vector DB', 'React', 'Docker'],
-        liveDemoUrl: resolvedGithub,
-        githubUrl: resolvedGithub,
-        metricImpact: 'Accelerated documentation lookup time by 78% for 4,000+ internal developers.'
-      }
-    ],
-    categorizedSkills: [
-      {
-        category: 'Core Languages & Runtimes',
-        skills: ['TypeScript', 'JavaScript (ESNext)', 'Python', 'SQL', 'HTML5/Modern CSS', 'Bash']
-      },
-      {
-        category: 'Frontend & Architecture',
-        skills: ['React 18+', 'Next.js', 'Tailwind CSS', 'Vite', 'Redux/Zustand', 'State Machines', 'Accessibility (WCAG AA)']
-      },
-      {
-        category: 'Backend & Cloud Systems',
-        skills: ['Node.js', 'Express', 'FastAPI', 'PostgreSQL', 'Redis', 'REST & GraphQL APIs', 'Microservices', 'Docker']
-      },
-      {
-        category: 'DevOps, AI & Tooling',
-        skills: ['Gemini API', 'LLM Prompt Engineering', 'Git/GitHub Actions', 'AWS/GCP Cloud', 'CI/CD Pipelines', 'Linux Systems']
-      }
-    ],
-    experienceTimeline: [
-      {
-        period: '2023 - Present',
-        role: resolvedRole,
-        company: 'Cloud Innovations & AI Labs',
-        achievements: [
-          'Spearheaded the technical migration from legacy monolithic services to modular event-driven microservices.',
-          'Reduced cloud infrastructure expenses by 32% via query optimization and container autoscaling.',
-          'Mentored 8 mid-level and junior engineers through regular technical design reviews and pair-programming.'
-        ]
-      },
-      {
-        period: '2021 - 2023',
-        role: 'Full-Stack Software Engineer',
-        company: 'TechCorp Enterprise Solutions',
-        achievements: [
-          'Engineered core customer-facing features generating over $1.2M in annual recurring revenue.',
-          'Maintained 99.95% system uptime across high-concurrency client dashboard portals.'
-        ]
-      }
-    ],
-    testimonials: [
-      {
-        quote: `${resolvedName} is an exceptional engineer who pairs deep architectural insight with rapid execution speed. Their work on our latency-critical pipelines was transformative.`,
-        author: 'Alex Vance',
-        roleCompany: 'VP of Engineering, CloudScale'
-      },
-      {
-        quote: `Rarely do you find someone who understands both low-level backend throughput and pristine, accessible user interface design like ${resolvedName}.`,
-        author: 'Sarah Lin',
-        roleCompany: 'Staff Product Designer'
-      }
-    ],
-    contact: {
-      email: resolvedEmail,
-      linkedin: resolvedLinkedin,
-      github: resolvedGithub,
-      callToAction: `I am always excited to discuss ambitious technical challenges, new leadership opportunities, or architectural consulting. Feel free to reach out!`
-    },
-    seo: {
-      title: `${resolvedName} | ${resolvedRole} Portfolio & Work`,
-      description: `Explore ${resolvedName}'s engineering portfolio, featured cloud projects, technical competencies, and software engineering philosophy.`,
-      keywords: ['React', 'TypeScript', 'Node.js', 'System Architecture', 'Cloud Engineering'],
-      ogTitle: `${resolvedName} — ${resolvedRole}`,
-      ogDescription: `Full-Stack & Systems Engineering Portfolio featuring high-throughput cloud and AI projects.`
-    }
-  }));
+  // Initial portfolio data model derived strictly from candidate data
+  const [portfolio, setPortfolio] = useState<AiGeneratedPortfolio>(() => buildHonestInitialPortfolio());
 
-  // Update profile attributes whenever currentUser changes
+  // Re-sync portfolio whenever analyzed resume data or user profile changes
   useEffect(() => {
-    if (currentUser) {
-      setPortfolio((prev) => ({
-        ...prev,
-        hero: {
-          ...prev.hero,
-          name: currentUser.name || prev.hero.name,
-          title: currentUser.targetRole || prev.hero.title,
-        },
-        contact: {
-          ...prev.contact,
-          email: currentUser.email || prev.contact.email,
-          linkedin: currentUser.linkedinUrl || prev.contact.linkedin,
-          github: currentUser.githubUrl || prev.contact.github,
-        },
-        seo: {
-          ...prev.seo,
-          title: `${currentUser.name} | ${currentUser.targetRole || prev.hero.title} Portfolio`,
-          ogTitle: `${currentUser.name} — ${currentUser.targetRole || prev.hero.title}`,
-        }
-      }));
-    }
-  }, [currentUser]);
+    const updated = buildHonestInitialPortfolio();
+    setPortfolio(updated);
+    setHasReviewedContent(false);
+    setCustomSlugInput(defaultSlug);
+    setDeployedSlug(defaultSlug);
+  }, [
+    analysisData?.extractedDetails?.candidateName,
+    analysisData?.extractedDetails?.email,
+    analysisData?.extractedDetails?.currentRole,
+    currentUser?.name,
+    currentUser?.email,
+    currentUser?.targetRole,
+    targetRole
+  ]);
 
   // AI Portfolio Generation Handler
   const handleGeneratePortfolioWithAi = async () => {
@@ -364,8 +285,16 @@ export const PortfolioGenerator: React.FC<PortfolioGeneratorProps> = ({
     return `${window.location.origin}/p/${slug}`;
   };
 
-  // Deploy / Publish Portfolio to live URL
+  // Deploy / Publish Portfolio to live URL (blocked until user confirms review)
   const handleDeployPortfolio = async () => {
+    if (!hasReviewedContent) {
+      setActiveTab('deploy');
+      setStatusNotice({
+        type: 'error',
+        message: 'Please review your portfolio content and check the confirmation box before deploying.'
+      });
+      return;
+    }
     setIsDeploying(true);
     setStatusNotice(null);
     try {
@@ -540,8 +469,9 @@ export const PortfolioGenerator: React.FC<PortfolioGeneratorProps> = ({
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               onClick={handleDeployPortfolio}
-              disabled={isDeploying}
-              className="flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-5 py-3 rounded-2xl text-xs sm:text-sm shadow-lg shadow-emerald-600/30 transition-all cursor-pointer disabled:opacity-50"
+              disabled={isDeploying || !hasReviewedContent}
+              title={!hasReviewedContent ? 'Review content and confirm accuracy in the Deploy tab first' : 'Deploy portfolio'}
+              className="flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-5 py-3 rounded-2xl text-xs sm:text-sm shadow-lg shadow-emerald-600/30 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Share2 className={`w-4 h-4 ${isDeploying ? 'animate-spin' : 'text-emerald-200'}`} />
               <span>{isDeploying ? 'Deploying to Cloud...' : isDeployed ? 'Update Deployed Site' : 'Deploy & Get Live URL'}</span>
@@ -1346,11 +1276,20 @@ export const PortfolioGenerator: React.FC<PortfolioGeneratorProps> = ({
                 </p>
               </div>
 
-              <div className="flex items-center space-x-3">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <label className="flex items-center space-x-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-3 py-2 rounded-xl cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={hasReviewedContent}
+                    onChange={(e) => setHasReviewedContent(e.target.checked)}
+                    className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                  />
+                  <span>I reviewed this portfolio and confirm all details are accurate.</span>
+                </label>
                 <button
                   onClick={handleDeployPortfolio}
-                  disabled={isDeploying}
-                  className="flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-3 rounded-2xl text-xs shadow-lg shadow-emerald-600/30 transition-all cursor-pointer disabled:opacity-50"
+                  disabled={isDeploying || !hasReviewedContent}
+                  className="flex items-center justify-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-3 rounded-2xl text-xs shadow-lg shadow-emerald-600/30 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <RefreshCw className={`w-4 h-4 ${isDeploying ? 'animate-spin' : ''}`} />
                   <span>{isDeploying ? 'Publishing to Cloud...' : isDeployed ? 'Update & Re-Deploy' : 'Deploy Website Now'}</span>
@@ -1402,8 +1341,8 @@ export const PortfolioGenerator: React.FC<PortfolioGeneratorProps> = ({
                   />
                   <button
                     onClick={handleDeployPortfolio}
-                    disabled={isDeploying}
-                    className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer disabled:opacity-50"
+                    disabled={isDeploying || !hasReviewedContent}
+                    className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Set Handle
                   </button>

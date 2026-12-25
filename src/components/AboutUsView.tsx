@@ -1,4 +1,5 @@
 import React from 'react';
+import { FOUNDER_CONFIG } from '../config/brand';
 import { 
   Sparkles, 
   Award, 
@@ -169,7 +170,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
               <span>Email</span>
             </a>
             <a
-              href="https://www.linkedin.com/in/siddartha-jamandla-97350b384?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+              href={FOUNDER_CONFIG.linkedinUrl}
               target="_blank"
               rel="noreferrer"
               className="px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-xl transition-colors flex items-center space-x-1.5 cursor-pointer"

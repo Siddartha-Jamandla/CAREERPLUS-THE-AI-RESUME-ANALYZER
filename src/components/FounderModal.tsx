@@ -1,4 +1,5 @@
 import React from 'react';
+import { FOUNDER_CONFIG } from '../config/brand';
 import { X, Award, Sparkles, Linkedin, Github, Instagram, Mail, ShieldCheck, Globe, Zap } from 'lucide-react';
 
 interface FounderModalProps {
@@ -130,7 +131,7 @@ export const FounderModal: React.FC<FounderModalProps> = ({ isOpen, onClose }) =
                 <span>View Portfolio</span>
               </a>
               <a
-                href="https://www.linkedin.com/in/siddartha-jamandla-97350b384?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+                href={FOUNDER_CONFIG.linkedinUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-colors flex items-center space-x-1.5"

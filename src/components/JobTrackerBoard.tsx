@@ -34,31 +34,36 @@ export const JobTrackerBoard: React.FC<JobTrackerBoardProps> = ({
     } catch (e) {
       console.error(e);
     }
-    return [
+    return [];
+  });
+
+  const handleLoadSampleData = () => {
+    const samples: JobApplicationItem[] = [
       {
-        id: '1',
+        id: 'sample-1',
         jobTitle: targetRole,
-        companyName: 'TechCorp Solutions',
+        companyName: 'Sample Company A',
         location: 'Remote',
-        salary: '$130,000 - $160,000',
+        salary: 'Undisclosed',
         status: 'Applied',
         appliedDate: new Date().toISOString().split('T')[0],
-        notes: 'Submitted resume via company portal. Followed up on LinkedIn with Engineering Manager.',
-        applyUrl: 'https://linkedin.com'
+        notes: 'Demo entry — replace or delete with your real applications.',
+        applyUrl: `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(targetRole)}`
       },
       {
-        id: '2',
-        jobTitle: `Senior ${targetRole}`,
-        companyName: 'Innovate Systems',
-        location: 'Hybrid / SF',
-        salary: '$150,000 + Equity',
+        id: 'sample-2',
+        jobTitle: targetRole,
+        companyName: 'Sample Company B',
+        location: 'Hybrid',
+        salary: 'Undisclosed',
         status: 'Interviewing',
-        appliedDate: new Date(Date.now() - 86400000 * 5).toISOString().split('T')[0],
-        notes: 'Technical screen passed. Onsite panel scheduled for next Tuesday.',
-        applyUrl: 'https://google.com'
+        appliedDate: new Date(Date.now() - 86400000 * 3).toISOString().split('T')[0],
+        notes: 'Demo entry — replace or delete with your real applications.',
+        applyUrl: `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(targetRole)}`
       }
     ];
-  });
+    setApplications(samples);
+  };
 
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
   const [newTitle, setNewTitle] = useState<string>(targetRole);
@@ -136,13 +141,24 @@ export const JobTrackerBoard: React.FC<JobTrackerBoardProps> = ({
           </p>
         </div>
 
-        <button
-          onClick={() => setShowAddModal(true)}
-          className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm rounded-full transition-all shadow-xs flex items-center space-x-1.5 shrink-0 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Track New Job</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {applications.length === 0 && (
+            <button
+              type="button"
+              onClick={handleLoadSampleData}
+              className="px-4 py-2 rounded-full border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer transition-colors"
+            >
+              Load sample data
+            </button>
+          )}
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm rounded-full transition-all shadow-xs flex items-center space-x-1.5 shrink-0 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Track New Job</span>
+          </button>
+        </div>
       </div>
 
       {/* Add Job Modal */}

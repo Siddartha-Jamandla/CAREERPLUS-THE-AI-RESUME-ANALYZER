@@ -125,7 +125,7 @@ export const UserCareerManagementHub: React.FC<UserCareerManagementHubProps> = (
     keySkillsRequired: ['TypeScript', 'System Design', 'Cloud Scale'],
     postedTime: 'Just now',
     platform: 'Custom Tracked',
-    applyUrl: 'https://linkedin.com/jobs'
+    applyUrl: `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent('Software Developer')}`
   });
 
   // Load career data on mount

@@ -178,11 +178,14 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
     return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
   });
 
-  // Calculate average rating
+  // Calculate real stats strictly from actual reviews
   const totalCount = reviews.length;
   const avgRating = totalCount > 0 
     ? (reviews.reduce((sum, r) => sum + r.rating, 0) / totalCount).toFixed(1)
-    : '4.9';
+    : null;
+  const verifiedCount = reviews.filter(r => r.isVerified).length;
+  const totalHelpfulVotes = reviews.reduce((sum, r) => sum + (r.helpfulCount || 0), 0);
+  const outcomesSharedCount = reviews.filter(r => Boolean(r.companyLanded && r.companyLanded.trim())).length;
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto animate-in fade-in duration-300">
@@ -198,14 +201,16 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                 <Star className="w-3.5 h-3.5 fill-slate-950" />
                 <span>Verified Candidate Feedback</span>
               </span>
-              <span className="text-xs text-slate-300 font-bold">2,480+ Landed Offers</span>
+              <span className="text-xs text-slate-300 font-bold">
+                {totalCount > 0 ? `${totalCount} ${totalCount === 1 ? 'Review' : 'Reviews'} Submitted` : 'Be the first to review'}
+              </span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
               Platform Reviews & Feature Ratings
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Explore authentic candidate feedback on ATS resume optimization, AI voice mock interviews, cover letter drafting, and executive salary negotiations.
+              Explore candidate feedback on ATS resume optimization, AI mock interviews, cover letter drafting, and career tools.
             </p>
           </div>
 
@@ -218,15 +223,23 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
           </button>
         </div>
 
-        {/* METRICS & HIGHLIGHTS GRID */}
+        {/* REAL METRICS & HIGHLIGHTS GRID */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-6 border-t border-slate-700/60">
           <div className="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 flex items-center space-x-4">
             <div className="w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0">
               <Star className="w-6 h-6 fill-amber-400" />
             </div>
             <div>
-              <div className="text-2xl font-black text-white">{avgRating} <span className="text-xs text-slate-400 font-normal">/ 5.0</span></div>
-              <p className="text-[11px] text-slate-300 font-medium">Overall Satisfaction</p>
+              <div className="text-2xl font-black text-white">
+                {avgRating ? (
+                  <>
+                    {avgRating} <span className="text-xs text-slate-400 font-normal">/ 5.0</span>
+                  </>
+                ) : (
+                  <span className="text-lg">No reviews yet</span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-300 font-medium">Average Rating</p>
             </div>
           </div>
 
@@ -235,8 +248,8 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
               <Award className="w-6 h-6" />
             </div>
             <div>
-              <div className="text-2xl font-black text-white">99.4%</div>
-              <p className="text-[11px] text-slate-300 font-medium">ATS Formatting Pass Rate</p>
+              <div className="text-2xl font-black text-white">{totalCount}</div>
+              <p className="text-[11px] text-slate-300 font-medium">Published Reviews</p>
             </div>
           </div>
 
@@ -245,8 +258,8 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
               <TrendingUp className="w-6 h-6" />
             </div>
             <div>
-              <div className="text-2xl font-black text-white">+3.8x</div>
-              <p className="text-[11px] text-slate-300 font-medium">More Interview Callbacks</p>
+              <div className="text-2xl font-black text-white">{outcomesSharedCount}</div>
+              <p className="text-[11px] text-slate-300 font-medium">Outcomes Shared</p>
             </div>
           </div>
 
@@ -255,8 +268,8 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <div className="text-2xl font-black text-white">100%</div>
-              <p className="text-[11px] text-slate-300 font-medium">Verified User Privacy</p>
+              <div className="text-2xl font-black text-white">{verifiedCount}</div>
+              <p className="text-[11px] text-slate-300 font-medium">Verified Reviews ({totalHelpfulVotes} helpful)</p>
             </div>
           </div>
         </div>

@@ -96,7 +96,7 @@ export const CareerCoachChat: React.FC<CareerCoachChatProps> = ({ result, target
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden flex flex-col">
+    <div className="w-full max-w-full min-w-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden flex flex-col">
       {/* Header */}
       <div className="p-4 sm:p-5 bg-[#001F56] text-white flex items-center justify-between border-b border-slate-800 shrink-0 gap-3">
         <div className="flex items-center space-x-3 min-w-0">
@@ -120,11 +120,11 @@ export const CareerCoachChat: React.FC<CareerCoachChatProps> = ({ result, target
       </div>
 
       {/* Messages Scroll Area (compact by default, expands smoothly with chat) */}
-      <div className="min-h-[200px] max-h-[55dvh] overflow-y-auto p-4 sm:p-5 space-y-4 bg-slate-50 dark:bg-slate-950/70">
+      <div className="min-h-[200px] max-h-[55dvh] overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-4 bg-slate-50 dark:bg-slate-950/70">
         {messages.map((m) => {
           const isUser = m.role === 'user';
           return (
-            <div key={m.id} className={`flex items-start space-x-2.5 ${isUser ? 'flex-row-reverse space-x-reverse' : ''}`}>
+            <div key={m.id} className={`flex items-start space-x-2.5 min-w-0 ${isUser ? 'flex-row-reverse space-x-reverse' : ''}`}>
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                   isUser ? 'bg-emerald-600 text-white' : 'bg-[#001F56] text-emerald-300'
@@ -133,9 +133,9 @@ export const CareerCoachChat: React.FC<CareerCoachChatProps> = ({ result, target
                 {isUser ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
               </div>
 
-              <div className={`max-w-[85%] sm:max-w-[80%] space-y-1 ${isUser ? 'text-right' : ''}`}>
+              <div className={`min-w-0 max-w-[85%] sm:max-w-[80%] space-y-1 ${isUser ? 'text-right' : ''}`}>
                 <div
-                  className={`p-3.5 sm:p-4 rounded-2xl text-xs sm:text-sm leading-relaxed ${
+                  className={`p-3.5 sm:p-4 rounded-2xl text-xs sm:text-sm leading-relaxed break-words [overflow-wrap:anywhere] ${
                     isUser
                       ? 'bg-emerald-600 text-white rounded-tr-none shadow-xs'
                       : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-tl-none shadow-xs whitespace-pre-line'

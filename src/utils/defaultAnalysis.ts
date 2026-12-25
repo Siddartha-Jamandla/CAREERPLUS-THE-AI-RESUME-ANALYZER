@@ -274,63 +274,63 @@ export const DEFAULT_SAMPLE_ANALYSIS: ResumeAnalysisResult = {
   bulletPointEnhancements: [
     {
       originalBullet: "Developed modern user interfaces for SaaS web platform using React and TypeScript.",
-      improvedBullet: "Architected 15+ responsive React/TypeScript UI modules for enterprise SaaS platform, boosting monthly active user engagement by 32% across 50,000+ users.",
-      impactReason: "Quantifies user scale and measurable engagement impact.",
-      metricAdded: "32% engagement boost, 50k users"
+      improvedBullet: "Built responsive React and TypeScript UI components for [platform/module]; [add your number, e.g., screens built or active users — only if true].",
+      impactReason: "Clarifies frontend stack and scope while inviting only verified metrics.",
+      metricAdded: "[add your number — only if true]"
     },
     {
       originalBullet: "Improved frontend bundle load time by code splitting.",
-      improvedBullet: "Engineered code-splitting and dynamic image lazy-loading pipelines, reducing initial bundle size by 28% and cutting PageSpeed load time from 3.2s to 1.1s.",
-      impactReason: "Converts vague improvement into precise core web vital metrics.",
-      metricAdded: "28% bundle reduction, 1.1s load time"
+      improvedBullet: "Implemented code splitting and lazy loading for [feature/page] to reduce initial bundle weight; [add your number, e.g., load time before/after — only if true].",
+      impactReason: "Highlights the specific optimization without fabricating Web Vitals figures.",
+      metricAdded: "[add your number — only if true]"
     },
     {
       originalBullet: "Built web applications and backend APIs for customer facing platform.",
-      improvedBullet: "Architected and deployed scalable full-stack web applications and microservices using TypeScript, Node.js, and React, serving 50,000+ active monthly users with 99.9% uptime.",
-      impactReason: "Specifies technology stack, scale of users, and quantifiable reliability metrics.",
-      metricAdded: "50,000+ active users, 99.9% uptime"
+      improvedBullet: "Built and maintained web application features and APIs using [your actual tools]; [add your number, e.g., endpoints or users — only if true].",
+      impactReason: "Specifies real technology stack and invites user-verified scale.",
+      metricAdded: "[add your number — only if true]"
     },
     {
       originalBullet: "Worked on database queries and improved application performance.",
-      improvedBullet: "Refactored relational PostgreSQL queries and implemented distributed Redis caching, reducing p95 API response latency by 42% across high-traffic endpoints.",
-      impactReason: "Replaces passive phrasing with active architectural ownership and quantifiable latency savings.",
-      metricAdded: "42% latency reduction"
+      improvedBullet: "Refactored SQL/PostgreSQL queries and added indexing for [feature]; [add your number, e.g., response time before/after — only if true].",
+      impactReason: "Replaces passive phrasing with active engineering ownership.",
+      metricAdded: "[add your number — only if true]"
     },
     {
       originalBullet: "Collaborated with team members to deliver sprint features on time.",
-      improvedBullet: "Spearheaded Agile sprint deliverables across 6 cross-functional engineers and product designers, boosting on-time feature delivery rate by 28%.",
-      impactReason: "Highlights leadership capability, team size, and measurable efficiency improvements.",
-      metricAdded: "6 engineers, 28% delivery increase"
+      improvedBullet: "Collaborated with [team members/roles] to deliver sprint tasks using [tools]; [add your number of features delivered — only if true].",
+      impactReason: "Highlights teamwork and delivery ownership accurately.",
+      metricAdded: "[add your number — only if true]"
     },
     {
       originalBullet: "Added automated tests and improved code quality for the repository.",
-      improvedBullet: "Engineered comprehensive automated unit and integration test pipelines using Jest and GitHub Actions, boosting test coverage from 45% to 88% and eliminating critical release regressions.",
-      impactReason: "Demonstrates software engineering rigor and quantifiable quality metrics.",
-      metricAdded: "88% test coverage, 0 regressions"
+      improvedBullet: "Added automated unit and integration tests using [testing tool] for [module]; [add your number, e.g., tests added or coverage — only if true].",
+      impactReason: "Demonstrates testing discipline without inventing coverage percentages.",
+      metricAdded: "[add your number — only if true]"
     },
     {
       originalBullet: "Deployed application services to the cloud using Docker containers.",
-      improvedBullet: "Containerized multi-service architecture using Docker and automated cloud deployment workflows on AWS/GCP, slashing deployment cycle duration from 3.5 hours to 7 minutes.",
-      impactReason: "Highlights DevOps capability and dramatic operational time savings.",
-      metricAdded: "3.5h down to 7m deployment"
+      improvedBullet: "Containerized [service/app] with Docker and deployed to [cloud platform]; [add your number, e.g., deployment time — only if true].",
+      impactReason: "Highlights DevOps workflow honestly.",
+      metricAdded: "[add your number — only if true]"
     },
     {
       originalBullet: "Integrated payment processing and customer subscription billing.",
-      improvedBullet: "Integrated Stripe billing engine and asynchronous webhook reconciliation, processing $180,000+ in annual recurring subscription transactions with automated invoice generation.",
-      impactReason: "Showcases financial systems experience and concrete annual revenue volume handled.",
-      metricAdded: "$180,000+ processed revenue"
+      improvedBullet: "Integrated [payment provider] checkout and webhook handling for [product]; [add your number, e.g., transactions handled — only if true].",
+      impactReason: "Showcases billing integration without inventing revenue.",
+      metricAdded: "[add your number — only if true]"
     },
     {
       originalBullet: "Implemented real-time notifications for user chat and updates.",
-      improvedBullet: "Engineered real-time notification engine with WebSockets and Redis Pub/Sub, broadcasting 25,000+ instant event messages daily with sub-25ms synchronization latency.",
-      impactReason: "Quantifies event message throughput and synchronization performance.",
-      metricAdded: "25,000+ daily events, <25ms latency"
+      improvedBullet: "Implemented real-time notifications for [feature] using [WebSockets/tool]; [add your number, e.g., events or users — only if true].",
+      impactReason: "Describes real-time feature work honestly.",
+      metricAdded: "[add your number — only if true]"
     },
     {
       originalBullet: "Secured user authentication and protected confidential API endpoints.",
-      improvedBullet: "Implemented OAuth 2.0 and JWT token authentication with role-based access control (RBAC), securing 30+ endpoints against OWASP Top 10 vulnerabilities.",
-      impactReason: "Demonstrates cybersecurity domain knowledge and endpoint protection coverage.",
-      metricAdded: "30+ secured endpoints, RBAC governance"
+      improvedBullet: "Implemented authentication and role-based access control using [auth method] for [API/routes]; [add your number of endpoints — only if true].",
+      impactReason: "Demonstrates security practices without fabricating counts.",
+      metricAdded: "[add your number — only if true]"
     }
   ],
   tailoredInterviewQuestions: [
