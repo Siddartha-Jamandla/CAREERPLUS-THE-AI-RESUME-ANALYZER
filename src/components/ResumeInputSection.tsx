@@ -228,22 +228,22 @@ export const ResumeInputSection: React.FC<ResumeInputSectionProps> = ({
     <div className="max-w-5xl mx-auto space-y-10 py-4 px-2 sm:px-4">
       
       {/* 1. EXECUTIVE HERO BANNER */}
-      <div className="relative bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 rounded-3xl p-8 sm:p-12 text-white shadow-2xl border border-slate-800 overflow-hidden">
+      <div className="relative bg-[#001F56] rounded-3xl p-8 sm:p-12 text-white shadow-2xl border border-[#1b3d6d] overflow-hidden">
         {/* Decorative ambient glowing background blur */}
-        <div className="absolute -right-20 -top-20 w-80 h-80 bg-blue-600/30 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -left-20 -bottom-20 w-80 h-80 bg-amber-500/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -right-20 -top-20 w-80 h-80 bg-emerald-600/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -left-20 -bottom-20 w-72 h-72 bg-[#fcbc19]/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-3xl space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <CareerPlusLogo size="xl" lightText={true} />
-            <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-bold tracking-wide">
-              <Zap className="w-3.5 h-3.5 text-amber-400 fill-amber-400 animate-pulse" />
-              <span>⚡ Turbo Fast AI Analysis Enabled • Instant Results</span>
+            <CareerPlusLogo variant="dark" size="xl" />
+            <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-emerald-600/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold tracking-wide">
+              <Zap className="w-3.5 h-3.5 text-[#fcbc19] fill-[#fcbc19] animate-pulse" />
+              <span>Turbo Fast AI Analysis Enabled • Instant Results</span>
             </div>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight text-white">
-            Transform Your Resume into a <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-sky-300 to-amber-300">High-Converting Interview Magnet</span>
+            Transform Your Resume into a <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-emerald-400 to-[#fcbc19]">High-Converting Interview Magnet</span>
           </h1>
 
           <p className="text-slate-300 text-sm sm:text-base leading-relaxed font-normal max-w-2xl">
@@ -541,7 +541,7 @@ export const ResumeInputSection: React.FC<ResumeInputSectionProps> = ({
             </div>
             <div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white">Specify Target Role & Career Criteria</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">AI Engine evaluates your qualifications against industry benchmarks</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">CareerPlus+ AI Resume Analyzer evaluates your qualifications against industry benchmarks</p>
             </div>
           </div>
 
@@ -647,12 +647,10 @@ export const ResumeInputSection: React.FC<ResumeInputSectionProps> = ({
 
         {/* SUBMIT BUTTON & LIVE PROGRESS OVERLAY */}
         {isLoading ? (
-          <div className="bg-slate-900 border border-blue-500/40 rounded-2xl p-6 text-white space-y-4 shadow-xl animate-pulse">
+          <div className="bg-[#001F56] border border-emerald-500/40 rounded-2xl p-6 text-white space-y-4 shadow-xl">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center animate-spin">
-                  <Cpu className="w-4 h-4 text-white" />
-                </div>
+                <CareerPlusLogo variant="icon" size="md" className="animate-pulse" />
                 <div>
                   <h4 className="text-sm font-black text-white flex items-center space-x-2">
                     <span>⚡ AI Analysis in Progress</span>
@@ -714,10 +712,10 @@ export const ResumeInputSection: React.FC<ResumeInputSectionProps> = ({
         ) : (
           <button
             type="submit"
-            className="w-full py-4 px-6 rounded-2xl text-sm font-extrabold text-white shadow-lg bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 active:scale-[0.99] transition-all flex items-center justify-center space-x-2 cursor-pointer"
+            className="w-full py-4 px-6 rounded-2xl text-sm font-extrabold text-white shadow-lg bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] transition-all flex items-center justify-center space-x-2 cursor-pointer btn-3d-primary"
           >
-            <Sparkles className="w-5 h-5 text-amber-300 fill-amber-300 animate-pulse" />
-            <span>⚡ Generate Fast AI Career & ATS Report</span>
+            <Sparkles className="w-5 h-5 text-[#fcbc19] fill-[#fcbc19]" />
+            <span>Generate Fast AI Career & ATS Report</span>
             <ArrowRight className="w-4 h-4 ml-1" />
           </button>
         )}

@@ -2,6 +2,76 @@
 
 @variant dark (&:where(.dark, .dark *));
 
+/* Official CareerPlus+ AI Resume Analyzer Brand Palette */
+@theme {
+  /* Primary Deep Navy Blue (sampled directly from official logo: #012758 / #001f4c) */
+  --color-navy-50: #f0f4f9;
+  --color-navy-100: #dce6f2;
+  --color-navy-200: #b8cde5;
+  --color-navy-300: #87abd4;
+  --color-navy-400: #4c7eb8;
+  --color-navy-500: #0a468f;
+  --color-navy-600: #012758;
+  --color-navy-700: #001F56;
+  --color-navy-800: #001944;
+  --color-navy-900: #001433;
+  --color-navy-950: #000e24;
+
+  /* Remap primary blue scale to Deep Navy so the entire website matches the logo */
+  --color-blue-50: #f0f4f9;
+  --color-blue-100: #dce6f2;
+  --color-blue-200: #b8cde5;
+  --color-blue-300: #87abd4;
+  --color-blue-400: #3d75b5;
+  --color-blue-500: #0a468f;
+  --color-blue-600: #012758;
+  --color-blue-700: #001F56;
+  --color-blue-800: #001944;
+  --color-blue-900: #001433;
+  --color-blue-950: #000e24;
+
+  /* Align indigo accents cleanly to Deep Navy */
+  --color-indigo-50: #f0f4f9;
+  --color-indigo-100: #dce6f2;
+  --color-indigo-200: #b8cde5;
+  --color-indigo-300: #87abd4;
+  --color-indigo-400: #3d75b5;
+  --color-indigo-500: #0a468f;
+  --color-indigo-600: #012758;
+  --color-indigo-700: #001F56;
+  --color-indigo-800: #001944;
+  --color-indigo-900: #001433;
+  --color-indigo-950: #000e24;
+
+  /* Accent Emerald Green (sampled directly from official logo: #039650) */
+  --color-emerald-50: #e8f7ef;
+  --color-emerald-100: #c8edd9;
+  --color-emerald-200: #93dbb6;
+  --color-emerald-300: #55c48c;
+  --color-emerald-400: #22c55e;
+  --color-emerald-500: #06ad5d;
+  --color-emerald-600: #039650;
+  --color-emerald-700: #027a41;
+  --color-emerald-800: #026134;
+  --color-emerald-900: #024a28;
+  --color-emerald-950: #012b17;
+
+  /* Sparkle Gold Highlight (sampled directly from official logo sparkle: #fcbc19) */
+  --color-amber-50: #fff9e6;
+  --color-amber-100: #fff0bf;
+  --color-amber-200: #ffe185;
+  --color-amber-300: #ffd257;
+  --color-amber-400: #fcbc19;
+  --color-amber-500: #e0a300;
+  --color-amber-600: #b88400;
+
+  /* Anchor dark slate surfaces directly to new official dark icon navy #001F56 */
+  --color-slate-700: #1b3d6d;
+  --color-slate-800: #0b2c5c;
+  --color-slate-900: #001F56;
+  --color-slate-950: #001433;
+}
+
 @layer utilities {
   .perspective-1000 {
     perspective: 1000px;
@@ -19,63 +89,70 @@
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   transform-style: preserve-3d;
   box-shadow: 
-    0 10px 30px -10px rgba(0, 0, 0, 0.08),
-    0 20px 25px -5px rgba(37, 99, 235, 0.04),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+    0 10px 30px -10px rgba(1, 39, 88, 0.08),
+    0 20px 25px -5px rgba(1, 39, 88, 0.04),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
 }
 
 .dark .card-3d {
   box-shadow: 
     0 15px 35px -10px rgba(0, 0, 0, 0.5),
-    0 20px 25px -5px rgba(59, 130, 246, 0.1),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+    0 20px 25px -5px rgba(3, 150, 80, 0.08),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
 }
 
 .card-3d:hover {
   transform: translateY(-4px) rotateX(1.5deg) rotateY(-1deg);
   box-shadow: 
-    0 20px 45px -12px rgba(37, 99, 235, 0.18),
-    0 12px 24px -8px rgba(0, 0, 0, 0.12),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.9);
+    0 20px 45px -12px rgba(1, 39, 88, 0.16),
+    0 12px 24px -8px rgba(3, 150, 80, 0.08),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .dark .card-3d:hover {
   box-shadow: 
-    0 25px 50px -12px rgba(59, 130, 246, 0.25),
+    0 25px 50px -12px rgba(3, 150, 80, 0.2),
     0 15px 30px -8px rgba(0, 0, 0, 0.6),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.15);
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-/* 3D GLOW BUTTON */
+/* 3D PRIMARY BUTTON (Emerald Green Accent matching CareerPlus+) */
 .btn-3d-primary {
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 
-    0 4px 14px 0 rgba(37, 99, 235, 0.39),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.3);
+    0 4px 14px 0 rgba(3, 150, 80, 0.35),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
 }
 
 .btn-3d-primary:hover {
   transform: translateY(-2px);
   box-shadow: 
-    0 6px 20px 0 rgba(37, 99, 235, 0.55),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.4);
+    0 6px 20px 0 rgba(3, 150, 80, 0.5),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
 }
 
 .btn-3d-primary:active {
   transform: translateY(1px);
-  box-shadow: 0 2px 8px 0 rgba(37, 99, 235, 0.3);
+  box-shadow: 0 2px 8px 0 rgba(3, 150, 80, 0.3);
 }
 
 /* 3D GLASS CONTAINER */
 .glass-3d {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
+  border: 1px solid rgba(220, 230, 242, 0.9);
 }
 
 .dark .glass-3d {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(30, 41, 59, 0.8);
+  background: rgba(0, 31, 76, 0.9);
+  border: 1px solid rgba(27, 61, 109, 0.85);
 }
 
+/* Print styles ensuring crisp white sheet with monochrome CareerPlus+ logo */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

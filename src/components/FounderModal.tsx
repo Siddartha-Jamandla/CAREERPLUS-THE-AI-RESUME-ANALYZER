@@ -68,7 +68,7 @@ export const FounderModal: React.FC<FounderModalProps> = ({ isOpen, onClose }) =
               <span>Founder's Mission & Platform Vision</span>
             </h4>
             <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
-              "I built <strong>CAREER PLUS+</strong> to democratize executive-level career coaching and level the hiring field for ambitious professionals. By fusing real-time AI analytics, interactive voice interview simulations, and recruiter-grade profile optimization, we give candidates the exact strategic tools needed to unlock higher compensation and dream roles."
+              "I built <strong>CareerPlus+</strong> to democratize executive-level career coaching and level the hiring field for ambitious professionals. By fusing real-time AI analytics, interactive voice interview simulations, and recruiter-grade profile optimization, we give candidates the exact strategic tools needed to unlock higher compensation and dream roles."
             </p>
           </div>
 

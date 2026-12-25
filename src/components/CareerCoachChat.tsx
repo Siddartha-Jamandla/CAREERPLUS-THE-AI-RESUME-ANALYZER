@@ -105,7 +105,7 @@ export const CareerCoachChat: React.FC<CareerCoachChatProps> = ({ result, target
           </div>
           <div>
             <h3 className="font-bold text-sm sm:text-base flex items-center space-x-2">
-              <span>CareerPulse AI Assistant</span>
+              <span>CareerPlus+ AI Assistant</span>
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             </h3>
             <p className="text-xs text-slate-300">

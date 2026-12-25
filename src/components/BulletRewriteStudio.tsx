@@ -134,7 +134,7 @@ export const BulletRewriteStudio: React.FC<BulletRewriteStudioProps> = ({ result
             {isRewriting ? (
               <>
                 <RefreshCw className="w-4 h-4 animate-spin text-blue-200" />
-                <span>Rewriting with AI Engine...</span>
+                <span>Rewriting with CareerPlus+ AI...</span>
               </>
             ) : (
               <>

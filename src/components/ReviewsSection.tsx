@@ -572,7 +572,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                   rows={4}
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
-                  placeholder="Describe how CareerPulse AI helped your job search, interview preparation, or ATS resume matching..."
+                  placeholder="Describe how CareerPlus+ AI Resume Analyzer helped your job search, interview preparation, or ATS resume matching..."
                   className="w-full p-2.5 border border-slate-200 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-blue-600 outline-none resize-none"
                 />
               </div>

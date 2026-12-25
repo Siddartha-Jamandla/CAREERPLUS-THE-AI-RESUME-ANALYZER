@@ -16,7 +16,7 @@ export const PAGE_TITLES: Record<string, string> = {
   profile: 'Candidate Profile & Reports',
   admin: 'Super Admin Control Center',
   reviews: 'Platform Reviews & Trust',
-  about: 'About CAREER PLUS+',
+  about: 'About CareerPlus+',
   jobs: 'Jobs, Internships & Upskill Hub',
   interviewer: 'Interviewer Assessment View',
   mock: 'Mock Interview Room',

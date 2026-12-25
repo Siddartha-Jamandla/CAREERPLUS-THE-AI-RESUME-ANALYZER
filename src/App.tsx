@@ -450,7 +450,7 @@ export default function App() {
       }
     } catch (err: any) {
       console.error('Error during analysis:', err);
-      setErrorMessage(err.message || 'An error occurred while communicating with the AI Engine.');
+      setErrorMessage(err.message || 'An error occurred while communicating with the CareerPlus+ AI Resume Analyzer.');
     } finally {
       setIsLoading(false);
     }

@@ -652,7 +652,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 <span>Delete Candidate Account & Data</span>
               </h4>
               <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
-                Permanently delete your profile, saved analyses, and all candidate data stored on CAREER PLUS+.
+                Permanently delete your profile, saved analyses, and all candidate data stored on CareerPlus+.
               </p>
             </div>
             <button

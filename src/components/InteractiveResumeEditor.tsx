@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FileText, Download, Copy, Check, Sparkles, Plus, Trash2, Edit3, Save, Eye, Layout, ShieldCheck, Award } from 'lucide-react';
 import { ResumeAnalysisResult } from '../types';
+import { CareerPlusLogo } from './CareerPlusLogo';
 
 interface InteractiveResumeEditorProps {
   analysis: ResumeAnalysisResult;
@@ -470,6 +471,12 @@ ${analysis.extractedDetails.education.map(e => `• ${e}`).join('\n')}
                     <li key={idx}>{edu}</li>
                   ))}
                 </ul>
+              </div>
+
+              {/* Print / PDF Black CareerPlus+ Icon */}
+              <div className="hidden print:flex items-center justify-between pt-4 mt-6 border-t border-slate-200">
+                <CareerPlusLogo variant="black" size="sm" showSubtitle={true} />
+                <span className="text-[10px] text-slate-500">Formatted with CareerPlus+ AI Resume Analyzer</span>
               </div>
             </div>
           </div>

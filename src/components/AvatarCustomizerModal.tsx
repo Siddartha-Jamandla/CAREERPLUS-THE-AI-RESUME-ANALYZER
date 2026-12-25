@@ -65,7 +65,7 @@ const PRESET_AVATARS = [
   {
     id: 'preset_5',
     label: 'AI Assistant Bot',
-    url: 'https://api.dicebear.com/7.x/bottts/svg?seed=CareerPulseAI&backgroundColor=0f172a',
+    url: 'https://api.dicebear.com/7.x/bottts/svg?seed=CareerPlusAI&backgroundColor=001f4c',
     category: 'Illustrated'
   },
   {
@@ -83,7 +83,7 @@ const PRESET_AVATARS = [
   {
     id: 'preset_8',
     label: 'Geometric Abstract',
-    url: 'https://api.dicebear.com/7.x/shapes/svg?seed=CareerPulseShape',
+    url: 'https://api.dicebear.com/7.x/shapes/svg?seed=CareerPlusShape',
     category: 'Illustrated'
   }
 ];

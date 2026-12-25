@@ -252,17 +252,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden relative">
         
         {/* Top Header Banner */}
-        <div className="bg-slate-900 text-white p-6 relative">
+        <div className="bg-[#001F56] text-white p-6 relative">
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-4 top-4 p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer z-10"
+            className="absolute right-4 top-4 p-1.5 rounded-full text-slate-300 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer z-10"
           >
             <X className="w-5 h-5" />
           </button>
 
           <div className="mb-4">
-            <CareerPlusLogo size="lg" lightText={true} />
+            <CareerPlusLogo variant="dark" size="lg" />
           </div>
 
           <h2 className="text-xl font-black tracking-tight text-white">
@@ -283,7 +283,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type="button"
               onClick={() => { setActiveTab('login'); resetModalState(); }}
               className={`flex-1 py-2 rounded-lg transition-colors cursor-pointer ${
-                activeTab === 'login' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-400 hover:text-white'
+                activeTab === 'login' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-300 hover:text-white'
               }`}
             >
               Sign In
@@ -398,7 +398,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {forgotStep === 1 ? (
                 <form onSubmit={handleForgotPasswordRequest} className="space-y-3.5 text-xs">
                   <p className="text-slate-600 text-xs">
-                    Enter the email address associated with your CAREER PLUS+ account to receive a 6-digit verification reset code.
+                    Enter the email address associated with your CareerPlus+ account to receive a 6-digit verification reset code.
                   </p>
 
                   <div className="space-y-1">

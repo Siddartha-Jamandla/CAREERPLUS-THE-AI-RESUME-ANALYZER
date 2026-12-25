@@ -116,7 +116,7 @@ export const PortfolioGenerator: React.FC<PortfolioGeneratorProps> = ({
     },
     featuredProjects: [
       {
-        title: 'CareerPlus - High-Throughput AI Intelligence Engine',
+        title: 'CareerPlus+ - High-Throughput AI Resume Analyzer',
         subtitle: 'Enterprise Career Analytics & Mock Interview Platform',
         description: 'Engineered a real-time career platform analyzing ATS compatibility, STAR mock interview simulations, and live video analysis with sub-50ms API response times.',
         architectureHighlights: [
@@ -413,7 +413,7 @@ export const PortfolioGenerator: React.FC<PortfolioGeneratorProps> = ({
   // Social Share Handlers
   const handleShareLinkedIn = () => {
     const liveUrl = getLiveUrl();
-    const text = `I'm thrilled to share my live software engineering & architecture portfolio: ${liveUrl}\n\nBuilt with modern systems design and deployed with CareerPulse AI.`;
+    const text = `I'm thrilled to share my live software engineering & architecture portfolio: ${liveUrl}\n\nBuilt with modern systems design and deployed with CareerPlus+ AI Resume Analyzer.`;
     window.open(`https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`, '_blank');
   };
 

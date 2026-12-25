@@ -36,7 +36,7 @@ const TAB_NAME_MAP: Record<string, string> = {
   jobs: 'Jobs & Projects',
   chat: 'AI Career Coach',
   reviews: 'Reviews & Feedback',
-  about: 'About CAREER PLUS+',
+  about: 'About CareerPlus+',
   profile: 'My Profile & Reports',
   admin: 'Super Admin Portal',
   'voice-interview': 'Live Voice & Video Interview',
@@ -132,13 +132,13 @@ export const FounderView: React.FC<FounderViewProps> = ({
   const milestones = [
     {
       year: '2024 - 2025',
-      title: 'Ideation & AI Engine Research',
-      desc: 'Conducted deep research on recruiter screening algorithms, applicant tracking heuristics, and LLM-assisted evaluation frameworks to build the initial CAREER PLUS+ core.',
+      title: 'Ideation & AI Research',
+      desc: 'Conducted deep research on recruiter screening algorithms, applicant tracking heuristics, and LLM-assisted evaluation frameworks to build the initial CareerPlus+ core.',
     },
     {
       year: '2025 - 2026',
       title: 'Full Multimodal Suite Release',
-      desc: 'Expanded CAREER PLUS+ into an end-to-end career suite featuring 18+ intelligence modules, real-time voice/video simulations, and automated portfolio synthesis.',
+      desc: 'Expanded CareerPlus+ into an end-to-end career suite featuring 18+ intelligence modules, real-time voice/video simulations, and automated portfolio synthesis.',
     },
     {
       year: 'Vision & Future',
@@ -162,7 +162,7 @@ export const FounderView: React.FC<FounderViewProps> = ({
             <div className="relative w-40 h-40 sm:w-48 sm:h-48 md:w-56 md:h-56 rounded-3xl overflow-hidden border-4 border-white/20 dark:border-slate-700/60 shadow-2xl bg-slate-800">
               <img
                 src={founderImageUrl}
-                alt="Siddartha Jamandla - Founder of CAREER PLUS+"
+                alt="Siddartha Jamandla - Founder of CareerPlus+"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
               />
@@ -202,7 +202,7 @@ export const FounderView: React.FC<FounderViewProps> = ({
 
               <div className="flex items-center space-x-1.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Creator of CAREER PLUS+</span>
+                <span>Creator of CareerPlus+</span>
               </div>
             </div>
 
@@ -267,11 +267,11 @@ export const FounderView: React.FC<FounderViewProps> = ({
         </h2>
 
         <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-          I conceived and built <strong>CAREER PLUS+</strong> to solve a fundamental imbalance in the modern recruitment ecosystem. Job seekers are frequently screened out by opaque Applicant Tracking Systems (ATS) or struggle with interview anxiety without ever receiving constructive feedback.
+          I conceived and built <strong>CareerPlus+</strong> to solve a fundamental imbalance in the modern recruitment ecosystem. Job seekers are frequently screened out by opaque Applicant Tracking Systems (ATS) or struggle with interview anxiety without ever receiving constructive feedback.
         </p>
 
         <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-          By bringing together real-time natural language processing, computer-vision assisted speech and posture tracking, and personalized career roadmaps into one cohesive platform, CAREER PLUS+ gives candidates the exact strategic advantage needed to land top-tier tech roles and maximize compensation.
+          By bringing together real-time natural language processing, computer-vision assisted speech and posture tracking, and personalized career roadmaps into one cohesive platform, CareerPlus+ gives candidates the exact strategic advantage needed to land top-tier tech roles and maximize compensation.
         </p>
 
         <div className="p-4 bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-2xl">

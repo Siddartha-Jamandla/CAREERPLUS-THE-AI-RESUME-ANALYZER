@@ -27,7 +27,7 @@ const TAB_NAME_MAP: Record<string, string> = {
   jobs: 'Jobs & Projects',
   chat: 'AI Career Coach',
   reviews: 'Reviews & Feedback',
-  about: 'About CAREER PLUS+',
+  about: 'About CareerPlus+',
   profile: 'My Profile & Reports',
   admin: 'Super Admin Portal',
   'voice-interview': 'Live Voice & Video Interview',
@@ -282,11 +282,11 @@ export const AuthView: React.FC<AuthViewProps> = ({
       <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         
         {/* Top Hero Banner */}
-        <div className="bg-slate-900 text-white p-6 sm:p-8 relative">
+        <div className="bg-[#001F56] text-white p-6 sm:p-8 relative">
           <div className="flex items-center justify-between mb-4">
-            <CareerPlusLogo size="lg" lightText={true} />
-            <div className="px-2.5 py-1 rounded-full bg-blue-900/60 border border-blue-700/60 text-[10px] font-extrabold text-blue-300 flex items-center space-x-1">
-              <Zap className="w-3 h-3 text-amber-300" />
+            <CareerPlusLogo variant="dark" size="lg" />
+            <div className="px-2.5 py-1 rounded-full bg-emerald-600/20 border border-emerald-400/40 text-[10px] font-extrabold text-emerald-300 flex items-center space-x-1">
+              <Zap className="w-3 h-3 text-[#fcbc19]" />
               <span>Full-Stack Auth</span>
             </div>
           </div>
@@ -309,7 +309,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
               type="button"
               onClick={() => { setActiveTab('login'); resetFormState(); }}
               className={`flex-1 py-2 rounded-lg transition-colors cursor-pointer ${
-                activeTab === 'login' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-400 hover:text-white'
+                activeTab === 'login' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-300 hover:text-white'
               }`}
             >
               Sign In
@@ -424,7 +424,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
               {forgotStep === 1 ? (
                 <form onSubmit={handleForgotPasswordRequest} className="space-y-4 text-xs">
                   <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed">
-                    Enter the email address associated with your CAREER PLUS+ account to receive a 6-digit verification reset code.
+                    Enter the email address associated with your CareerPlus+ account to receive a 6-digit verification reset code.
                   </p>
 
                   <div className="space-y-1.5">

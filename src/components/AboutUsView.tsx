@@ -65,7 +65,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
     { id: 'tracker', label: 'Job Tracker CRM', icon: Briefcase, cat: 'Career Growth', desc: 'Kanban board CRM for tracking application statuses & deadlines.' },
     { id: 'extension', label: 'Job Tracker Extension Sync', icon: Share2, cat: 'Career Growth', desc: 'Browser extension sync for 1-click job clipping from LinkedIn, Indeed, and Greenhouse.' },
     { id: 'jobs', label: 'Jobs, Internships & Upskill Hub', icon: Briefcase, cat: 'Platform', desc: 'Tailored job recommendations and portfolio project ideas.' },
-    { id: 'chat', label: 'AI Career Coach', icon: Sparkles, cat: 'Platform', desc: '24/7 interactive career guidance chatbot powered by CAREER PLUS+ AI.' },
+    { id: 'chat', label: 'AI Career Coach', icon: Sparkles, cat: 'Platform', desc: '24/7 interactive career guidance chatbot powered by CareerPlus+ AI Resume Analyzer.' },
     { id: 'profile', label: 'Candidate Profile & Reports', icon: CheckSquare, cat: 'Platform', desc: 'Persistent cloud storage for candidate credentials, contact links, and audit history.' },
     { id: 'reviews', label: 'Community Reviews', icon: Star, cat: 'Platform', desc: 'Verified user reviews, success stories, and platform feedback.' },
     { id: 'admin', label: 'Super Admin Control Center', icon: Settings, cat: 'Platform', desc: 'Real-time visitor telemetry, system performance logs, and audit trails.' },
@@ -77,14 +77,14 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
     <div className="space-y-12 max-w-5xl mx-auto pb-12 animate-in fade-in duration-200">
       
       {/* TOP HERO BANNER */}
-      <div className="relative rounded-3xl bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 p-8 sm:p-12 text-white overflow-hidden shadow-2xl border border-slate-800">
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 -mb-12 -ml-12 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="relative rounded-3xl bg-[#001F56] p-8 sm:p-12 text-white overflow-hidden shadow-2xl border border-[#1b3d6d]">
+        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 bg-emerald-600/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 -mb-12 -ml-12 w-96 h-96 bg-[#fcbc19]/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-3xl space-y-4">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-amber-300 text-xs font-extrabold uppercase tracking-widest backdrop-blur-md">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>About CAREER PLUS+ & Founder</span>
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-600/20 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold uppercase tracking-widest backdrop-blur-md">
+            <Sparkles className="w-3.5 h-3.5 text-[#fcbc19]" />
+            <span>About CareerPlus+ & Founder</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
@@ -92,13 +92,13 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
           </h1>
 
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
-            CAREER PLUS+ is an enterprise-grade AI career intelligence platform designed to level the hiring field. Powered by our advanced CAREER PLUS+ AI Engine, we provide real-time resume optimization, ATS audit matrices, live voice & video mock interviews, and career growth roadmap tools.
+            <strong>CareerPlus+</strong> AI Resume Analyzer is an enterprise-grade career intelligence platform designed to level the hiring field. Powered by CareerPlus+ AI, we provide real-time resume optimization, ATS audit matrices, live voice & video mock interviews, and career growth roadmap tools.
           </p>
 
           <div className="pt-2 flex flex-wrap gap-3 items-center">
             <button
               onClick={onOpenFounderModal}
-              className="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold text-xs rounded-xl shadow-lg transition-all flex items-center space-x-2 cursor-pointer"
+              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-lg transition-all flex items-center space-x-2 cursor-pointer"
             >
               <Award className="w-4 h-4 text-amber-300" />
               <span>Meet Founder Siddartha Jamandla</span>
@@ -203,20 +203,20 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
             </p>
 
             <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-              My expertise centers around building intelligent machine learning algorithms, deep neural network pipelines, natural language processing models, and high-performance full-stack web applications. I designed and built <strong>CAREER PLUS+</strong> to solve real-world career bottlenecks faced by students, developers, and professionals worldwide.
+              My expertise centers around building intelligent machine learning algorithms, deep neural network pipelines, natural language processing models, and high-performance full-stack web applications. I designed and built <strong>CareerPlus+</strong> to solve real-world career bottlenecks faced by students, developers, and professionals worldwide.
             </p>
 
             <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-              By harnessing our proprietary <strong>CAREER PLUS+ AI engine</strong>, CAREER PLUS+ converts raw resume text into actionable recruiter insight, prepares candidates with real-time speech and posture-analyzed mock interviews, and guides professionals toward high-paying tech roles with personalized career roadmaps.
+              By harnessing our proprietary <strong>CareerPlus+ AI Resume Analyzer</strong>, CareerPlus+ converts raw resume text into actionable recruiter insight, prepares candidates with real-time speech and posture-analyzed mock interviews, and guides professionals toward high-paying tech roles with personalized career roadmaps.
             </p>
 
             <div className="p-4 bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-2">
               <h4 className="text-xs font-black uppercase text-slate-900 dark:text-slate-200 flex items-center space-x-2">
-                <Brain className="w-4 h-4 text-amber-500" />
+                <Brain className="w-4 h-4 text-[#fcbc19]" />
                 <span>Founder's Personal Statement</span>
               </h4>
               <blockquote className="text-xs italic text-slate-600 dark:text-slate-400 leading-relaxed">
-                "As an AIML student, my goal is to bridge the gap between complex artificial intelligence research and practical, everyday software tools that uplift people. CAREER PLUS+ represents my commitment to creating transparent, empowering, and accessible AI tools for every ambitious job candidate."
+                "As an AIML student, my goal is to bridge the gap between complex artificial intelligence research and practical, everyday software tools that uplift people. CareerPlus+ represents my commitment to creating transparent, empowering, and accessible AI tools for every ambitious job candidate."
               </blockquote>
             </div>
           </div>
@@ -271,7 +271,7 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
               Complete Feature Ecosystem
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Explore all {platformFeatures.length} career intelligence modules built into CAREER PLUS+.
+              Explore all {platformFeatures.length} career intelligence modules built into CareerPlus+.
             </p>
           </div>
 

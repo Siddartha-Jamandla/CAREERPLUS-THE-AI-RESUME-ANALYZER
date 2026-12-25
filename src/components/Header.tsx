@@ -153,11 +153,11 @@ export const Header: React.FC<HeaderProps> = ({
               setUserDropdownOpen(false);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            title="CAREER PLUS+ AI Resume Analyzer Home"
-            aria-label="CAREER PLUS+ AI Resume Analyzer Home"
-            className="flex items-center space-x-1.5 text-left p-1 rounded-xl transition-all transform hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-blue-500/40 cursor-pointer group shrink-0"
+            title="CareerPlus+ AI Resume Analyzer Home"
+            aria-label="CareerPlus+ AI Resume Analyzer Home"
+            className="flex items-center space-x-1.5 text-left p-0.5 rounded-xl transition-all transform hover:scale-[1.01] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-emerald-600/40 cursor-pointer group shrink-0"
           >
-            <CareerPlusLogo size="md" showText={true} />
+            <CareerPlusLogo variant="main" size="sm" responsiveIcon={true} showSubtitle={true} />
           </button>
 
           {/* DESKTOP MAIN NAVIGATION MENU (Clean, simple, easily understandable tabs) */}
@@ -167,8 +167,8 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => handleNavClick('input')}
               className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
                 activeTab === 'input'
-                  ? 'bg-blue-600 text-white font-bold shadow-xs'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-emerald-600 text-white font-bold shadow-xs'
+                  : 'text-slate-700 dark:text-slate-300 hover:text-[#012758] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
               <Home className="w-3.5 h-3.5" />
