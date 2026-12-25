@@ -1,0 +1,50 @@
+# CareerPlus+ AI Resume Analyzer
+
+> CareerPlus+ AI Resume Analyzer is a free web-based career intelligence tool built by Siddartha Jamandla. It helps students and job seekers compare their resume against any job description to instantly identify ATS compatibility issues, missing skills, keyword gaps, and formatting problems.
+
+## Who It Is For
+- College and university students preparing for internships and entry-level roles
+- Recent graduates entering the job market
+- Active job seekers tailoring resumes for specific job descriptions
+- Professionals preparing for technical and behavioral interviews
+
+## Key Features
+- **Resume vs. Job Description Matching**: Upload or paste a resume and compare it directly against a target job description for an instant overall match score.
+- **Missing Skills Detection**: Highlights technical, domain, and soft skills requested by the employer that are absent from the resume.
+- **Keyword Gap Analysis & ATS Optimization**: Flags missing ATS keywords and formatting issues so resumes pass automated applicant tracking systems.
+- **Bullet Rewrite Studio & Interactive Resume Editor**: Turns weak bullet points into metric-driven achievement statements and lets candidates edit resumes cleanly.
+- **Interview Prep & Mock Interviews**: Generates tailored interview questions, flashcards, hiring manager assessments, and live voice/video mock interview practice.
+- **Cover Letter & LinkedIn Optimizer**: Drafts targeted cover letters and improves LinkedIn headlines and summaries aligned to the target role.
+- **AI Web Portfolio Generator**: Builds a shareable candidate portfolio directly from resume data.
+- **Career Pathways, Salary & Offer Evaluators**: Explores next-step career roadmaps, compares compensation packages, and tracks job applications.
+- **Community & Skill Verification**: Includes peer reviews, alumni networking, and skill verification challenges.
+
+## Pricing
+- Free to use (`$0` USD) on the web with no installation required.
+
+## Author
+- Siddartha Jamandla
+
+## Main Pages & URLs
+- [Home – AI Resume Analyzer](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/): Compare your resume against any job description for instant ATS scoring, missing skills, and keyword gaps.
+- [ATS Keyword & Format Optimizer](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#ats): Review keyword gaps and formatting issues detected by ATS parsers.
+- [Skill Gap Matrix](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#skills): Visual breakdown of matched and missing skills.
+- [Interactive Resume Editor](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#builder): Edit and refine your resume in place.
+- [Bullet Rewrite Studio](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#bullets): Upgrade experience bullets with measurable impact.
+- [Cover Letter Generator](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#cover): Create role-specific cover letters.
+- [LinkedIn Profile Optimizer](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#linkedin): Align your LinkedIn profile with target roles.
+- [AI Web Portfolio Generator](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#portfolio): Generate a shareable portfolio site from your resume.
+- [Jobs, Internships & Upskill Hub](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#jobs): Discover relevant roles and learning resources.
+- [Live Voice & Video Interview](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#voice-interview): Practice speaking through interview answers.
+- [Mock Interview Room](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#mock): Run interactive mock interviews tailored to your target role.
+- [Interview Prep Questions](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#interview): Review role-specific interview questions and answers.
+- [Interview Flashcards](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#flashcards): Quick-study flashcards for interview readiness.
+- [Job Tracker CRM](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#tracker): Track applications and interview stages.
+- [Salary & Compensation Evaluator](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#salary): Benchmark expected compensation.
+- [Offer & Equity Evaluator](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#offer-evaluator): Compare job offers and equity packages.
+- [Career Pathways & Roadmaps](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#career): Explore growth paths and upskilling plans.
+- [Skill Verification Challenges](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#skill-challenges): Earn skill verification badges.
+- [Alumni & Peer Network](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#community-hub): Connect with peers and alumni.
+- [Reviews & Trust](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#reviews): Read community feedback and candidate reviews.
+- [About CareerPlus+](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#about): Learn about the platform and its mission.
+- [Founder Spotlight](https://ais-pre-fke23lhf5bkusvioby2jgc-254916830401.asia-southeast1.run.app/#founder): Meet founder Siddartha Jamandla.
