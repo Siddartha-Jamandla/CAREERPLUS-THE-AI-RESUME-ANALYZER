@@ -205,10 +205,10 @@ export const JobTrackerExtension: React.FC<JobTrackerExtensionProps> = ({ onSave
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
                   <div className="bg-white dark:bg-slate-900 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
-                    Name: J Siddartha
+                    Name: Candidate Name
                   </div>
                   <div className="bg-white dark:bg-slate-900 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
-                    Email: j.siddartha@example.com
+                    Email: candidate@example.com
                   </div>
                 </div>
               </div>

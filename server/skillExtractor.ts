@@ -342,6 +342,32 @@ export function computeCalibratedMatchScore(
 }
 
 /**
+ * Honest skill-overlap match score for internships.
+ * Splits slash-separated alternatives (e.g. "TypeScript / Python / C++") so if any option matches
+ * a candidate skill it counts as matched; otherwise unmatched. Never fabricates 87-96% defaults.
+ */
+export function computeInternshipMatchScore(
+  requiredSkills: string[],
+  candidateSkills: string[]
+): number {
+  const req = (requiredSkills || []).map((r) => String(r || '').trim()).filter(Boolean);
+  const cand = (candidateSkills || []).map((c) => String(c || '').trim()).filter(Boolean);
+  if (req.length === 0 || cand.length === 0) return 35;
+
+  const matched = req.filter((rawReq) => {
+    const options = rawReq
+      .split(/\s*(?:\/|,|\bor\b)\s*/i)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    return options.some((opt) => cand.some((cs) => skillsMatch(cs, opt)));
+  }).length;
+
+  const ratio = matched / req.length;
+  // Linear honest mapping: 0/4 -> 20%, 1/4 -> 39%, 2/4 -> 58%, 3/4 -> 76%, 4/4 -> 92%
+  return Math.max(20, Math.min(92, Math.round(20 + ratio * 72)));
+}
+
+/**
  * Builds a role- and company-specific job search URL (never generic linkedin.com/jobs).
  */
 export function buildSpecificJobSearchUrl(platform: string, companyName: string, jobTitle: string): string {

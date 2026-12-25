@@ -210,7 +210,7 @@ class LRUCache {
             <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 text-left space-y-2 text-xs font-medium text-slate-700 dark:text-slate-300">
               <div className="flex justify-between">
                 <span className="text-slate-500">Issued To:</span>
-                <span className="font-bold">J Siddartha</span>
+                <span className="font-bold">Your Name</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Verification Score:</span>

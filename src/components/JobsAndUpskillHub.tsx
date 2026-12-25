@@ -74,11 +74,79 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
     ? analysis.recommendedInternships
     : (DEFAULT_SAMPLE_ANALYSIS.recommendedInternships || []);
 
+  const computeClientInternshipMatch = (requiredSkills: string[], candidateSkills: string[]): number => {
+    const normalize = (raw: string): string => {
+      const cleaned = String(raw || '')
+        .trim()
+        .replace(/\s*\([^)]*\)\s*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+      const aliases: Record<string, string> = {
+        js: 'javascript',
+        ecmascript: 'javascript',
+        ts: 'typescript',
+        reactjs: 'react',
+        'react.js': 'react',
+        nextjs: 'next.js',
+        nodejs: 'node.js',
+        html5: 'html',
+        css3: 'css',
+        python3: 'python',
+        postgres: 'postgresql',
+        k8s: 'kubernetes',
+        sklearn: 'scikit-learn',
+      };
+      return aliases[cleaned] || cleaned;
+    };
+    const matchesSkill = (cand: string, target: string): boolean => {
+      const a = normalize(cand);
+      const b = normalize(target);
+      if (!a || !b) return false;
+      if (a === b) return true;
+      if (a.length >= 3 && b.length >= 3) {
+        const reA = new RegExp(`\\b${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+        const reB = new RegExp(`\\b${b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+        if (reA.test(b) || reB.test(a)) return true;
+      }
+      return false;
+    };
+
+    const req = (requiredSkills || []).map((r) => String(r || '').trim()).filter(Boolean);
+    const cand = (candidateSkills || []).map((c) => String(c || '').trim()).filter(Boolean);
+    if (req.length === 0 || cand.length === 0) return 35;
+
+    const matched = req.filter((rawReq) => {
+      const options = rawReq
+        .split(/\s*(?:\/|,|\bor\b)\s*/i)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      return options.some((opt) => cand.some((cs) => matchesSkill(cs, opt)));
+    }).length;
+
+    const ratio = matched / req.length;
+    return Math.max(20, Math.min(92, Math.round(20 + ratio * 72)));
+  };
+
+  const candidateSkillSet = Array.from(
+    new Set([
+      ...(analysis.extractedDetails?.detectedSkills || []),
+      ...(analysis.extractedDetails?.technicalSkills || []),
+      ...(analysis.skillGapAnalysis?.matchingSkills || []).map((m) => m.skill || ''),
+    ].filter(Boolean))
+  );
+
   const internshipsList: InternshipOpening[] = Array.from(
     new Map(
       rawInternships.map((item) => [
         `${(item.companyName || '').trim().toLowerCase()}__${(item.roleTitle || '').trim().toLowerCase()}`,
-        item,
+        {
+          ...item,
+          matchPercentage: computeClientInternshipMatch(item.keySkillsRequired || [], candidateSkillSet),
+          postedTime: /active\s*hiring|featured\s*active/i.test(item.postedTime || '')
+            ? 'Curated listing'
+            : (item.postedTime || 'Curated listing'),
+          perks: (item.perks || []).map((p) => p.replace(/1:1\s*bar[\s-]*raiser\s*mentorship/gi, '1:1 Engineer Mentorship')),
+        },
       ])
     ).values()
   );
@@ -403,13 +471,13 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
         <div className="relative z-10 space-y-3">
           <div className="flex items-center space-x-2 text-blue-400 font-bold text-xs uppercase tracking-wider">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>100% Genuine Jobs & Internships • Free Certifications • Project Ideas Roadmaps</span>
+            <span>Curated Listings • Free Certifications • Project Ideas & Roadmaps</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            Apply to Genuine Jobs & Internships, Earn Certifications & Build High-Weight Project Ideas
+            Explore Curated Jobs & Internships, Earn Free Certifications & Build Project Ideas
           </h2>
           <p className="text-slate-300 text-xs sm:text-sm max-w-2xl leading-relaxed">
-            Tailored specifically for <strong className="text-blue-300 font-bold">{targetRole}</strong>: Build portfolio project ideas with free resources & roadmaps, discover active hiring internships with verified stipends, take 100% free certified courses, and apply to verified live jobs.
+            Tailored specifically for <strong className="text-blue-300 font-bold">{targetRole}</strong>: Build portfolio project ideas with free resources & roadmaps, browse curated internships matched to your real skills, take free certified courses, and open role-specific job searches.
           </p>
 
           {/* Quick Metrics */}
@@ -424,15 +492,15 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
             </div>
             <div className="bg-white/5 border border-white/10 rounded-2xl p-3 text-center">
               <span className="text-lg sm:text-xl font-extrabold text-teal-400">{internshipsList.length}</span>
-              <span className="block text-[10px] text-slate-400 uppercase font-semibold">Live Internships</span>
+              <span className="block text-[10px] text-slate-400 uppercase font-semibold">Curated Internships</span>
             </div>
             <div className="bg-white/5 border border-white/10 rounded-2xl p-3 text-center">
               <span className="text-lg sm:text-xl font-extrabold text-blue-400">{jobsList.length}</span>
-              <span className="block text-[10px] text-slate-400 uppercase font-semibold">Genuine Jobs</span>
+              <span className="block text-[10px] text-slate-400 uppercase font-semibold">Curated Jobs</span>
             </div>
             <div className="bg-white/5 border border-white/10 rounded-2xl p-3 text-center">
-              <span className="text-lg sm:text-xl font-extrabold text-violet-400">{analysis.skillsMatchScore || 85}%</span>
-              <span className="block text-[10px] text-slate-400 uppercase font-semibold">Readiness Score</span>
+              <span className="text-lg sm:text-xl font-extrabold text-violet-400">{typeof analysis.skillsMatchScore === 'number' ? `${analysis.skillsMatchScore}%` : '—'}</span>
+              <span className="block text-[10px] text-slate-400 uppercase font-semibold">Skill Match</span>
             </div>
           </div>
         </div>
@@ -485,7 +553,7 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
           }`}
         >
           <Briefcase className="w-4 h-4" />
-          <span>Genuine Jobs ({jobsList.length})</span>
+          <span>Curated Jobs ({jobsList.length})</span>
         </button>
 
         <button
@@ -704,7 +772,7 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
         </div>
       )}
 
-      {/* TAB 2: ACTIVE & GENUINE INTERNSHIPS (HIRING NOW) */}
+      {/* TAB 2: CURATED INTERNSHIPS */}
       {activeTab === 'internships' && (
         <div className="space-y-4">
           {/* Header Bar with Search and Type Filter */}
@@ -738,23 +806,23 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
               </div>
 
               <div className="text-xs text-teal-800 font-extrabold flex items-center space-x-1 shrink-0 bg-teal-50 px-3 py-2 rounded-xl border border-teal-200">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>{filteredInternships.length} Active Openings</span>
+                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>{filteredInternships.length} Curated Listings</span>
               </div>
             </div>
           </div>
 
-          {/* Genuine Guarantee Alert */}
+          {/* Curated Listings Note */}
           <div className="bg-gradient-to-r from-teal-50 via-emerald-50 to-blue-50 border border-teal-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center space-x-3">
               <ShieldCheck className="w-5 h-5 text-teal-600 shrink-0" />
               <div className="text-xs text-teal-950">
-                <span className="font-extrabold block">100% Genuine & Verified Internship Opportunities:</span>
-                <span>Direct portal links from top tech leaders (Google, Microsoft, Meta, Stripe, OpenAI, etc.) with pre-placement offer (PPO) conversion pathways, verified hourly/monthly stipends, and housing support.</span>
+                <span className="font-extrabold block">Curated Internship Listings (Verify Live Status on Official Portals):</span>
+                <span>Direct links to official career portals (Google, Microsoft, Meta, Stripe, OpenAI, etc.). Match scores reflect actual overlap with your detected resume skills — always confirm current openings, stipends, and deadlines before applying.</span>
               </div>
             </div>
             <span className="shrink-0 px-3 py-1 bg-teal-600 text-white font-extrabold text-xs rounded-full shadow-2xs">
-              Direct Apply
+              Official Portals
             </span>
           </div>
 
@@ -776,7 +844,7 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
                         </span>
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center space-x-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                          <span>{internship.postedTime || 'Actively Hiring'}</span>
+                          <span>{internship.postedTime || 'Curated listing'}</span>
                         </span>
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600">
                           {internship.workType}
@@ -899,7 +967,7 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
             </div>
             <div className="text-xs text-emerald-700 font-extrabold flex items-center space-x-1 shrink-0 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>100% Genuine Verified Free Certifications</span>
+              <span>Curated Free Courses & Certifications</span>
             </div>
           </div>
 
@@ -955,7 +1023,7 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
         </div>
       )}
 
-      {/* TAB 3: GENUINE JOBS */}
+      {/* TAB 3: CURATED JOBS */}
       {activeTab === 'jobs' && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
@@ -971,7 +1039,7 @@ export const JobsAndUpskillHub: React.FC<JobsAndUpskillHubProps> = ({
             </div>
             <div className="text-xs text-blue-700 font-extrabold flex items-center space-x-1 shrink-0 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-200">
               <ShieldCheck className="w-4 h-4 text-blue-600" />
-              <span>100% Genuine Verified Job Links</span>
+              <span>Curated Job Search Links</span>
             </div>
           </div>
 

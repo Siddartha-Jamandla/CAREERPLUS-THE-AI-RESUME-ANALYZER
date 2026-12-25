@@ -7,8 +7,8 @@ export const SAMPLE_RESUMES: SampleResume[] = [
     role: 'Full Stack Engineer (3 YOE)',
     targetRole: 'Senior Full Stack Software Architect',
     jobDescription: `Seeking a Senior Full Stack Architect with 5+ years of experience leading modern web application teams. Must have expertise in React, TypeScript, Node.js, GraphQL, PostgreSQL, Microservices architecture, Docker, Kubernetes, AWS/GCP cloud deployments, and CI/CD automation. Experience with high-scalability performance tuning, Redis caching, system design, and mentoring junior engineers is required.`,
-    resumeText: `J SIDDARTHA
-Software Developer | j.siddartha@email.com | linkedin.com/in/jsiddartha-dev | San Francisco, CA
+    resumeText: `ALEX RIVERA
+Software Developer | alex.rivera@example.com | linkedin.com/in/alex-rivera-dev | Bengaluru, India
 
 SUMMARY
 Results-driven Software Engineer with 3 years of experience building web applications using React, JavaScript, and Node.js. Passionate about clean code, UI performance, and agile software development.

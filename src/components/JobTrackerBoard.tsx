@@ -21,7 +21,7 @@ interface JobTrackerBoardProps {
   targetRole?: string;
 }
 
-const STORAGE_KEY = 'career_pulse_job_applications';
+const STORAGE_KEY = 'careerplus_job_applications_v2';
 
 export const JobTrackerBoard: React.FC<JobTrackerBoardProps> = ({
   analysis,

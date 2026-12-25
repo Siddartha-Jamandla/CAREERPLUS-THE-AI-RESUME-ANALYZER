@@ -160,15 +160,15 @@ export const CareerCoachChat: React.FC<CareerCoachChatProps> = ({ result, target
       </div>
 
       {/* Quick Prompts Bar */}
-      <div className="p-3 bg-slate-100 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 overflow-x-auto whitespace-nowrap space-x-2 shrink-0 flex items-center no-scrollbar">
-        <Lightbulb className="w-4 h-4 text-[#fcbc19] shrink-0 mr-1" />
+      <div className="p-3 bg-slate-100 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-2 shrink-0 min-w-0">
+        <Lightbulb className="w-4 h-4 text-[#fcbc19] shrink-0" />
         {quickPrompts.map((prompt, idx) => (
           <button
             key={idx}
             type="button"
             onClick={() => handleSendMessage(prompt)}
             disabled={isSending}
-            className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:border-emerald-400 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-colors shrink-0 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:border-emerald-400 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer text-left whitespace-normal break-words max-w-full"
           >
             {prompt}
           </button>

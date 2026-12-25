@@ -106,7 +106,7 @@ export const InterviewerAssessmentView: React.FC<InterviewerAssessmentViewProps>
             Interviewer & Hiring Manager Report
           </h2>
           <p className="text-slate-300 text-xs sm:text-sm max-w-2xl">
-            This is how senior panelists, recruiters, and bar-raisers will evaluate your background, flag risks, and structure interview debriefs.
+            This is how hiring managers, recruiters, and technical panelists may evaluate your background, flag risks, and structure interview debriefs.
           </p>
         </div>
 

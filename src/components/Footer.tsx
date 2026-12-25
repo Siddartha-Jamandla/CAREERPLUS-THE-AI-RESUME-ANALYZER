@@ -71,7 +71,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <p className="text-[10px] text-slate-600 dark:text-slate-300 leading-snug font-semibold">
                       {FOUNDER_CONFIG.fullTitle}
                     </p>
-                    <p className="text-[9px] text-slate-500 dark:text-slate-400 truncate">
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-snug whitespace-normal break-words">
                       Hyderabad, Telangana, India (500013)
                     </p>
                   </div>

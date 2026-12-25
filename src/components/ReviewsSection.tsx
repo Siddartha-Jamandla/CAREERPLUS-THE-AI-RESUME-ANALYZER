@@ -517,7 +517,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                     required
                     value={reviewerName}
                     onChange={(e) => setReviewerName(e.target.value)}
-                    placeholder="e.g. J Siddartha"
+                    placeholder="e.g. Priya Sharma"
                     className="w-full p-2.5 border border-slate-200 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-blue-600 outline-none"
                   />
                 </div>

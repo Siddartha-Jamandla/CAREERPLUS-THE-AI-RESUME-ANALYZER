@@ -8,8 +8,8 @@ export const DEFAULT_SAMPLE_ANALYSIS: ResumeAnalysisResult = {
   formattingScore: 90,
   executiveSummary: "Solid technical profile with strong competencies in full-stack web engineering, modern TypeScript architectures, and distributed systems. High potential for Senior Full Stack Architect and Lead Software Engineer roles with targeted metric quantification, cloud containerization, and advanced caching enhancements.",
   extractedDetails: {
-    candidateName: "Siddartha Jamandla",
-    currentRole: "AIML Engineering Specialist & Full-Stack Systems Developer",
+    candidateName: "Candidate Name",
+    currentRole: "Software Developer",
     yearsExperience: "3+ Years",
     detectedSkills: [
       "TypeScript / JavaScript",
@@ -23,7 +23,7 @@ export const DEFAULT_SAMPLE_ANALYSIS: ResumeAnalysisResult = {
       "Git & GitHub CI/CD",
       "System Architecture & Design"
     ],
-    education: ["B.Tech in AIML Engineering & Computer Science - Telangana, India"],
+    education: ["Bachelor's Degree in Computer Science or Related Field"],
     topStrengths: [
       "Full-Stack Architecture & Modern TypeScript Systems",
       "Modular Component Design & Responsive UI/UX Engineering",
@@ -548,14 +548,14 @@ export const DEFAULT_SAMPLE_ANALYSIS: ResumeAnalysisResult = {
       location: "Mountain View, CA / New York, NY / Remote",
       stipendOrSalary: "$52 - $68 / hr ($8,500 - $11,000 / mo) + Housing Stipend",
       duration: "Summer (12-14 Weeks)",
-      matchPercentage: 95,
+      matchPercentage: 56,
       keySkillsRequired: ["Data Structures", "Algorithms", "TypeScript / Python / C++", "Distributed Systems"],
       eligibility: "Students enrolled in BS/MS/PhD or coding bootcamp / self-taught within 1-2 years",
       workType: "Hybrid",
-      postedTime: "Active Hiring Today",
+      postedTime: "Curated listing",
       platform: "Google Careers",
       applyUrl: "https://www.google.com/about/careers/applications/jobs/results/?q=software+engineering+intern",
-      perks: ["Pre-Placement Offer (PPO) Pathway (90%+ Conversion)", "1:1 Staff Engineer Mentorship", "Corporate Housing & Relocation Support", "Access to Internal Supercompute Clusters"]
+      perks: ["Pre-Placement Offer (PPO) Pathway", "1:1 Engineer Mentorship", "Corporate Housing & Relocation Support"]
     },
     {
       roleTitle: "Software Engineering Intern (University & Explore)",
@@ -563,14 +563,14 @@ export const DEFAULT_SAMPLE_ANALYSIS: ResumeAnalysisResult = {
       location: "Redmond, WA / Atlanta, GA / Remote",
       stipendOrSalary: "$50 - $65 / hr ($8,200 - $10,500 / mo) + Housing Support",
       duration: "Summer (12 Weeks)",
-      matchPercentage: 93,
+      matchPercentage: 62,
       keySkillsRequired: ["TypeScript / C#", "Cloud Services (Azure)", "React", "Object-Oriented Design"],
       eligibility: "University students & early career developers (0-1 YOE)",
       workType: "Hybrid",
-      postedTime: "Active Hiring",
+      postedTime: "Curated listing",
       platform: "Microsoft Careers",
       applyUrl: "https://careers.microsoft.com/v2/global/en/search?q=Software+Engineer+Intern",
-      perks: ["Direct Full-Time Return Offer Track", "Executive VP Mentorship Series", "Signature Intern Hackathon with Production Launch", "Hardware Allowance"]
+      perks: ["Direct Full-Time Return Offer Track", "Mentorship Series", "Intern Hackathon"]
     },
     {
       roleTitle: "Software Engineering Intern (Meta University / SWE)",
@@ -578,14 +578,14 @@ export const DEFAULT_SAMPLE_ANALYSIS: ResumeAnalysisResult = {
       location: "Menlo Park, CA / Seattle, WA / Remote",
       stipendOrSalary: "$55 - $72 / hr ($9,000 - $12,000 / mo) + Relocation",
       duration: "Summer (12 Weeks)",
-      matchPercentage: 96,
+      matchPercentage: 58,
       keySkillsRequired: ["React", "GraphQL", "Python / C++", "High-Concurrency Web Systems"],
       eligibility: "Undergraduate & Master's candidates in Software Engineering / CS",
       workType: "Hybrid",
-      postedTime: "Active Hiring",
+      postedTime: "Curated listing",
       platform: "Meta Careers",
       applyUrl: "https://www.metacareers.com/jobs?q=Software+Engineer+Intern",
-      perks: ["Industry-Leading Return Offer Conversion", "Weekly Q&A with Senior Leadership", "Subsidized Luxury Housing", "Live Code Deployments to 3B+ Users"]
+      perks: ["Return Offer Consideration", "Team Mentorship", "Relocation Assistance"]
     },
     {
       roleTitle: "Software Development Engineer (SDE) Intern",
@@ -593,14 +593,14 @@ export const DEFAULT_SAMPLE_ANALYSIS: ResumeAnalysisResult = {
       location: "Seattle, WA / Austin, TX / Sunnyvale, CA",
       stipendOrSalary: "$53 - $67 / hr ($8,600 - $10,800 / mo) + Relocation",
       duration: "Summer / Fall (12-16 Weeks)",
-      matchPercentage: 91,
+      matchPercentage: 45,
       keySkillsRequired: ["AWS Cloud Services", "Java / TypeScript", "Microservices", "RESTful APIs"],
       eligibility: "Students pursuing technical degree or recent graduates",
       workType: "Hybrid",
-      postedTime: "Active Hiring",
+      postedTime: "Curated listing",
       platform: "Amazon Jobs",
       applyUrl: "https://www.amazon.jobs/en/search?base_query=Software+Development+Engineer+Intern",
-      perks: ["Direct PPO Conversion to New Grad SDE", "Production AWS Microservices Ownership", "1:1 Bar Raiser Mentorship"]
+      perks: ["Return Offer Pathway", "Cloud Engineering Exposure", "1:1 Engineering Mentorship"]
     },
     {
       roleTitle: "Software Engineering Intern - Web & Platforms",
@@ -608,14 +608,14 @@ export const DEFAULT_SAMPLE_ANALYSIS: ResumeAnalysisResult = {
       location: "Cupertino, CA / Austin, TX / Remote",
       stipendOrSalary: "$54 - $70 / hr ($8,800 - $11,500 / mo)",
       duration: "Summer (12-16 Weeks)",
-      matchPercentage: 90,
+      matchPercentage: 38,
       keySkillsRequired: ["Performance Optimization", "TypeScript / Swift / C++", "System Design", "UI/UX Craftsmanship"],
       eligibility: "Students with strong portfolio projects and software fundamentals",
       workType: "Hybrid",
-      postedTime: "Active Hiring",
+      postedTime: "Curated listing",
       platform: "Apple Careers",
       applyUrl: "https://www.apple.com/careers/us/",
-      perks: ["Hardware Discounts & Product Gifting", "Direct 1:1 Mentorship with Principal Architects", "High Full-Time Conversion Rate"]
+      perks: ["Hardware Discounts", "1:1 Mentorship", "Return Offer Consideration"]
     },
     {
       roleTitle: "Full Stack Engineering Intern",
@@ -623,14 +623,14 @@ export const DEFAULT_SAMPLE_ANALYSIS: ResumeAnalysisResult = {
       location: "San Francisco, CA / Seattle, WA / Remote",
       stipendOrSalary: "$58 - $75 / hr ($9,500 - $12,500 / mo)",
       duration: "Summer (12-16 Weeks)",
-      matchPercentage: 94,
+      matchPercentage: 42,
       keySkillsRequired: ["API Design", "TypeScript / Ruby", "Fintech Security", "Distributed Systems"],
       eligibility: "Engineering students & self-taught developers with strong project repositories",
       workType: "Remote",
-      postedTime: "Active Hiring",
+      postedTime: "Curated listing",
       platform: "Stripe Careers",
       applyUrl: "https://stripe.com/jobs",
-      perks: ["100% Remote Flexibility", "Full Production Shipping in Week 1", "Competitive New Grad Return Package"]
+      perks: ["Remote Flexibility", "Production Code Reviews", "Return Offer Consideration"]
     },
     {
       roleTitle: "AI & Platform Engineering Intern",
@@ -638,14 +638,14 @@ export const DEFAULT_SAMPLE_ANALYSIS: ResumeAnalysisResult = {
       location: "San Francisco, CA / Hybrid",
       stipendOrSalary: "$65 - $85 / hr ($11,000 - $14,000 / mo)",
       duration: "Summer / Fall (12-16 Weeks)",
-      matchPercentage: 92,
+      matchPercentage: 44,
       keySkillsRequired: ["LLM Engineering", "Python / TypeScript", "Vector Search & RAG", "Model Evaluation"],
       eligibility: "Candidates with hands-on AI projects or systems engineering background",
       workType: "Hybrid",
-      postedTime: "Featured Active",
+      postedTime: "Curated listing",
       platform: "OpenAI Careers",
       applyUrl: "https://openai.com/careers/search/",
-      perks: ["Frontier Model Research Access", "Mentorship with World-Class AI Researchers", "Highest Industry Compensation"]
+      perks: ["Applied AI Exposure", "Mentorship", "Competitive Stipend"]
     },
     {
       roleTitle: "Software Engineering Intern - Telemetry & Core",
@@ -653,14 +653,14 @@ export const DEFAULT_SAMPLE_ANALYSIS: ResumeAnalysisResult = {
       location: "New York, NY / Boston, MA / Remote",
       stipendOrSalary: "$48 - $62 / hr ($7,800 - $10,000 / mo)",
       duration: "Summer (12 Weeks)",
-      matchPercentage: 88,
+      matchPercentage: 54,
       keySkillsRequired: ["Observability", "Go / TypeScript / Python", "Distributed Tracing", "React"],
       eligibility: "Undergraduate / Graduate students in technical disciplines",
       workType: "Hybrid",
-      postedTime: "Active Hiring",
+      postedTime: "Curated listing",
       platform: "Datadog Careers",
       applyUrl: "https://www.datadoghq.com/careers/internships/",
-      perks: ["NYC / Boston Corporate Housing Stipend", "Production Observability Architecture Experience", "High Return Offer Velocity"]
+      perks: ["Housing Stipend", "Observability Experience", "Return Offer Consideration"]
     },
     {
       roleTitle: "Software Developer Intern & Accelerate Fellow",
@@ -668,14 +668,14 @@ export const DEFAULT_SAMPLE_ANALYSIS: ResumeAnalysisResult = {
       location: "Austin, TX / San Jose, CA / Remote",
       stipendOrSalary: "$42 - $55 / hr ($6,800 - $8,800 / mo)",
       duration: "Summer (10-12 Weeks)",
-      matchPercentage: 87,
+      matchPercentage: 40,
       keySkillsRequired: ["Cloud Native", "Node.js", "Docker", "Enterprise Architecture"],
       eligibility: "Sophomores, Juniors, Seniors & Early Career Professionals",
       workType: "Remote",
-      postedTime: "Active Hiring",
+      postedTime: "Curated listing",
       platform: "IBM Careers",
       applyUrl: "https://www.ibm.com/careers",
-      perks: ["Accelerate Skill Badge Credentials", "Global Mentorship Network", "PPO Interview Priority"]
+      perks: ["Learning Badge Credentials", "Mentorship Network", "Interview Pathway"]
     },
     {
       roleTitle: "Software Engineering Intern (STAR Program)",
@@ -683,29 +683,29 @@ export const DEFAULT_SAMPLE_ANALYSIS: ResumeAnalysisResult = {
       location: "San Francisco, CA / Seattle, WA / Remote",
       stipendOrSalary: "$52 - $66 / hr ($8,500 - $10,800 / mo)",
       duration: "Summer (12 Weeks)",
-      matchPercentage: 89,
+      matchPercentage: 36,
       keySkillsRequired: ["Distributed Systems", "Go / TypeScript", "Real-Time Location APIs", "Redis"],
       eligibility: "Early career software enthusiasts with strong algorithmic problem solving",
       workType: "Hybrid",
-      postedTime: "Active Hiring",
+      postedTime: "Curated listing",
       platform: "Uber Careers",
       applyUrl: "https://www.uber.com/us/en/careers/",
-      perks: ["Uber Ride Credits & Housing Stipend", "Real-Time Fleet Scale Engineering", "High Return Offer Rate"]
+      perks: ["Relocation Support", "Mentorship", "Return Offer Consideration"]
     },
     {
       roleTitle: "Software Engineering Summer Intern",
       companyName: "Bloomberg",
       location: "New York, NY / London, UK / Princeton, NJ",
-      stipendOrSalary: "$50 - $65 / hr ($8,200 - $10,500 / mo) + Luxury Housing",
+      stipendOrSalary: "$50 - $65 / hr ($8,200 - $10,500 / mo) + Housing",
       duration: "Summer (12 Weeks)",
-      matchPercentage: 89,
+      matchPercentage: 42,
       keySkillsRequired: ["C++ / TypeScript / Python", "Financial Data Pipelines", "Real-Time Feeds", "Microservices"],
       eligibility: "Degree candidates in CS, Software Engineering, or related technical disciplines",
       workType: "Hybrid",
-      postedTime: "Active Hiring",
+      postedTime: "Curated listing",
       platform: "Bloomberg Careers",
       applyUrl: "https://www.bloomberg.com/company/careers/",
-      perks: ["Fully Paid High-Rise NYC Housing", "Terminal Access & Trading Systems Training", "Over 85% Full-Time Conversion"]
+      perks: ["Housing Support", "Engineering Training", "Return Offer Consideration"]
     },
     {
       roleTitle: "Open Source & Developer Tools Engineering Intern",
@@ -713,14 +713,14 @@ export const DEFAULT_SAMPLE_ANALYSIS: ResumeAnalysisResult = {
       location: "Remote (US / Global)",
       stipendOrSalary: "$48 - $64 / hr ($7,800 - $10,200 / mo)",
       duration: "Summer (12 Weeks)",
-      matchPercentage: 94,
+      matchPercentage: 48,
       keySkillsRequired: ["Git Internals", "TypeScript / Ruby", "GitHub Actions CI/CD", "Open Source UX"],
       eligibility: "Open-source contributors, students & early career engineers",
       workType: "Remote",
-      postedTime: "Active Hiring",
+      postedTime: "Curated listing",
       platform: "GitHub Careers",
       applyUrl: "https://github.com/about/careers",
-      perks: ["100% Work-From-Anywhere", "Massive Open Source Production Impact", "Home Office Setup Grant"]
+      perks: ["Remote Flexibility", "Open Source Exposure", "Home Office Setup Grant"]
     }
   ],
   freeCoursesWithCertificates: [

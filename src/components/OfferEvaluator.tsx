@@ -90,7 +90,7 @@ Given my track record in distributed architecture and AI engineering, I am confi
 Thank you again for your partnership, and I look forward to finalizing our conversation.
 
 Best regards,
-J Siddartha`;
+[Your Name]`;
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(counterOfferEmailScript);

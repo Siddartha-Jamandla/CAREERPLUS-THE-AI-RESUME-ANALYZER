@@ -479,7 +479,7 @@ export const VoiceVideoInterviewer: React.FC<VoiceVideoInterviewerProps> = ({
                 onChange={(e: any) => setInterviewerPersona(e.target.value)}
                 className="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 px-3 py-1.5 rounded-xl font-bold text-xs outline-none cursor-pointer"
               >
-                <option value="faang">FAANG Tech Bar Raiser</option>
+                <option value="faang">Technical Engineering Lead</option>
                 <option value="supportive">Supportive Career Coach</option>
                 <option value="strict">Strict HR Recruiter</option>
               </select>

@@ -22,6 +22,7 @@ import {
   buildCleanJobTitle,
   detectJobSeniority,
   computeCalibratedMatchScore,
+  computeInternshipMatchScore,
   buildSpecificJobSearchUrl,
 } from './server/skillExtractor';
 
@@ -521,14 +522,14 @@ function createFallbackResumeAnalysis(input: {
         location: 'Mountain View, CA / New York, NY / Remote',
         stipendOrSalary: '$52 - $68 / hr ($8,500 - $11,000 / mo) + Housing Stipend',
         duration: 'Summer (12-14 Weeks)',
-        matchPercentage: 95,
+        matchPercentage: 38,
         keySkillsRequired: ['Data Structures', 'Algorithms', 'TypeScript / Python / C++', 'Distributed Systems'],
         eligibility: 'Students enrolled in BS/MS/PhD or coding bootcamp / self-taught within 1-2 years',
         workType: 'Hybrid',
-        postedTime: 'Active Hiring Today',
+        postedTime: 'Curated listing',
         platform: 'Google Careers',
         applyUrl: `https://www.google.com/about/careers/applications/jobs/results/?q=software+engineering+intern`,
-        perks: ['Pre-Placement Offer (PPO) Pathway (90%+ Conversion)', '1:1 Staff Engineer Mentorship', 'Corporate Housing & Relocation Support', 'Access to Internal Supercompute Clusters']
+        perks: ['Pre-Placement Offer (PPO) Pathway', '1:1 Engineer Mentorship', 'Corporate Housing & Relocation Support', 'Access to Internal Engineering Labs']
       },
       {
         roleTitle: `Software Engineering Intern (University & Explore)`,
@@ -536,14 +537,14 @@ function createFallbackResumeAnalysis(input: {
         location: 'Redmond, WA / Atlanta, GA / Remote',
         stipendOrSalary: '$50 - $65 / hr ($8,200 - $10,500 / mo) + Housing Support',
         duration: 'Summer (12 Weeks)',
-        matchPercentage: 93,
+        matchPercentage: 38,
         keySkillsRequired: ['TypeScript / C#', 'Cloud Services (Azure)', 'React', 'Object-Oriented Design'],
         eligibility: 'University students & early career developers (0-1 YOE)',
         workType: 'Hybrid',
-        postedTime: 'Active Hiring',
+        postedTime: 'Curated listing',
         platform: 'Microsoft Careers',
         applyUrl: `https://careers.microsoft.com/v2/global/en/search?q=Software+Engineer+Intern`,
-        perks: ['Direct Full-Time Return Offer Track', 'Executive VP Mentorship Series', 'Signature Intern Hackathon with Production Launch', 'Hardware Allowance']
+        perks: ['Full-Time Return Offer Track', 'Engineering Mentorship Series', 'Intern Hackathon', 'Hardware Allowance']
       },
       {
         roleTitle: `Software Engineering Intern (Meta University / SWE)`,
@@ -551,14 +552,14 @@ function createFallbackResumeAnalysis(input: {
         location: 'Menlo Park, CA / Seattle, WA / Remote',
         stipendOrSalary: '$55 - $72 / hr ($9,000 - $12,000 / mo) + Relocation',
         duration: 'Summer (12 Weeks)',
-        matchPercentage: 96,
+        matchPercentage: 56,
         keySkillsRequired: ['React', 'GraphQL', 'Python / C++', 'High-Concurrency Web Systems'],
         eligibility: "Undergraduate & Master's candidates in Software Engineering / CS",
         workType: 'Hybrid',
-        postedTime: 'Active Hiring',
+        postedTime: 'Curated listing',
         platform: 'Meta Careers',
         applyUrl: `https://www.metacareers.com/jobs?q=Software+Engineer+Intern`,
-        perks: ['Industry-Leading Return Offer Conversion', 'Weekly Q&A with Senior Leadership', 'Subsidized Luxury Housing', 'Live Code Deployments to 3B+ Users']
+        perks: ['Return Offer Conversion Pathway', 'Weekly Q&A with Engineering Leaders', 'Subsidized Housing', 'Production Code Experience']
       },
       {
         roleTitle: `Software Development Engineer (SDE) Intern`,
@@ -566,14 +567,14 @@ function createFallbackResumeAnalysis(input: {
         location: 'Seattle, WA / Austin, TX / Sunnyvale, CA',
         stipendOrSalary: '$53 - $67 / hr ($8,600 - $10,800 / mo) + Relocation',
         duration: 'Summer / Fall (12-16 Weeks)',
-        matchPercentage: 91,
+        matchPercentage: 36,
         keySkillsRequired: ['AWS Cloud Services', 'Java / TypeScript', 'Microservices', 'RESTful APIs'],
         eligibility: 'Students pursuing technical degree or recent graduates',
         workType: 'Hybrid',
-        postedTime: 'Active Hiring',
+        postedTime: 'Curated listing',
         platform: 'Amazon Jobs',
         applyUrl: `https://www.amazon.jobs/en/search?base_query=Software+Development+Engineer+Intern`,
-        perks: ['Direct PPO Conversion to New Grad SDE', 'Production AWS Microservices Ownership', '1:1 Bar Raiser Mentorship']
+        perks: ['PPO Conversion Pathway to New Grad SDE', 'Production AWS Microservices Ownership', '1:1 Engineer Mentorship']
       },
       {
         roleTitle: `Software Engineering Intern - Web & Platforms`,
@@ -581,14 +582,14 @@ function createFallbackResumeAnalysis(input: {
         location: 'Cupertino, CA / Austin, TX / Remote',
         stipendOrSalary: '$54 - $70 / hr ($8,800 - $11,500 / mo)',
         duration: 'Summer (12-16 Weeks)',
-        matchPercentage: 90,
+        matchPercentage: 36,
         keySkillsRequired: ['Performance Optimization', 'TypeScript / Swift / C++', 'System Design', 'UI/UX Craftsmanship'],
         eligibility: 'Students with strong portfolio projects and software fundamentals',
         workType: 'Hybrid',
-        postedTime: 'Active Hiring',
+        postedTime: 'Curated listing',
         platform: 'Apple Careers',
         applyUrl: `https://www.apple.com/careers/us/`,
-        perks: ['Hardware Discounts & Product Gifting', 'Direct 1:1 Mentorship with Principal Architects', 'High Full-Time Conversion Rate']
+        perks: ['Hardware Discounts', '1:1 Engineer Mentorship', 'Full-Time Conversion Pathway']
       },
       {
         roleTitle: `Full Stack Engineering Intern`,
@@ -596,14 +597,14 @@ function createFallbackResumeAnalysis(input: {
         location: 'San Francisco, CA / Seattle, WA / Remote',
         stipendOrSalary: '$58 - $75 / hr ($9,500 - $12,500 / mo)',
         duration: 'Summer (12-16 Weeks)',
-        matchPercentage: 94,
+        matchPercentage: 36,
         keySkillsRequired: ['API Design', 'TypeScript / Ruby', 'Fintech Security', 'Distributed Systems'],
         eligibility: 'Engineering students & self-taught developers with strong project repositories',
         workType: 'Remote',
-        postedTime: 'Active Hiring',
+        postedTime: 'Curated listing',
         platform: 'Stripe Careers',
         applyUrl: `https://stripe.com/jobs`,
-        perks: ['100% Remote Flexibility', 'Full Production Shipping in Week 1', 'Competitive New Grad Return Package']
+        perks: ['Remote Flexibility', 'Production Shipping Experience', 'Competitive New Grad Return Package']
       },
       {
         roleTitle: `AI & Platform Engineering Intern`,
@@ -611,14 +612,14 @@ function createFallbackResumeAnalysis(input: {
         location: 'San Francisco, CA / Hybrid',
         stipendOrSalary: '$65 - $85 / hr ($11,000 - $14,000 / mo)',
         duration: 'Summer / Fall (12-16 Weeks)',
-        matchPercentage: 92,
+        matchPercentage: 38,
         keySkillsRequired: ['LLM Engineering', 'Python / TypeScript', 'Vector Search & RAG', 'Model Evaluation'],
         eligibility: 'Candidates with hands-on AI projects or systems engineering background',
         workType: 'Hybrid',
-        postedTime: 'Featured Active',
+        postedTime: 'Curated listing',
         platform: 'OpenAI Careers',
         applyUrl: `https://openai.com/careers/search/`,
-        perks: ['Frontier Model Research Access', 'Mentorship with World-Class AI Researchers', 'Highest Industry Compensation']
+        perks: ['Applied AI Project Exposure', 'Research Engineer Mentorship', 'Competitive Compensation']
       },
       {
         roleTitle: `Software Engineering Intern - Telemetry & Core`,
@@ -626,14 +627,14 @@ function createFallbackResumeAnalysis(input: {
         location: 'New York, NY / Boston, MA / Remote',
         stipendOrSalary: '$48 - $62 / hr ($7,800 - $10,000 / mo)',
         duration: 'Summer (12 Weeks)',
-        matchPercentage: 88,
+        matchPercentage: 56,
         keySkillsRequired: ['Observability', 'Go / TypeScript / Python', 'Distributed Tracing', 'React'],
         eligibility: 'Undergraduate / Graduate students in technical disciplines',
         workType: 'Hybrid',
-        postedTime: 'Active Hiring',
+        postedTime: 'Curated listing',
         platform: 'Datadog Careers',
         applyUrl: `https://www.datadoghq.com/careers/internships/`,
-        perks: ['NYC / Boston Corporate Housing Stipend', 'Production Observability Architecture Experience', 'High Return Offer Velocity']
+        perks: ['Corporate Housing Stipend', 'Observability Architecture Experience', 'Return Offer Pathway']
       },
       {
         roleTitle: `Software Developer Intern & Accelerate Fellow`,
@@ -641,14 +642,14 @@ function createFallbackResumeAnalysis(input: {
         location: 'Austin, TX / San Jose, CA / Remote',
         stipendOrSalary: '$42 - $55 / hr ($6,800 - $8,800 / mo)',
         duration: 'Summer (10-12 Weeks)',
-        matchPercentage: 87,
+        matchPercentage: 36,
         keySkillsRequired: ['Cloud Native', 'Node.js', 'Docker', 'Enterprise Architecture'],
         eligibility: 'Sophomores, Juniors, Seniors & Early Career Professionals',
         workType: 'Remote',
-        postedTime: 'Active Hiring',
+        postedTime: 'Curated listing',
         platform: 'IBM Careers',
         applyUrl: `https://www.ibm.com/careers`,
-        perks: ['Accelerate Skill Badge Credentials', 'Global Mentorship Network', 'PPO Interview Priority']
+        perks: ['Skill Badge Credentials', 'Global Mentorship Network', 'PPO Interview Pathway']
       },
       {
         roleTitle: `Software Engineering Intern (STAR Program)`,
@@ -656,29 +657,29 @@ function createFallbackResumeAnalysis(input: {
         location: 'San Francisco, CA / Seattle, WA / Remote',
         stipendOrSalary: '$52 - $66 / hr ($8,500 - $10,800 / mo)',
         duration: 'Summer (12 Weeks)',
-        matchPercentage: 89,
+        matchPercentage: 36,
         keySkillsRequired: ['Distributed Systems', 'Go / TypeScript', 'Real-Time Location APIs', 'Redis'],
         eligibility: 'Early career software enthusiasts with strong algorithmic problem solving',
         workType: 'Hybrid',
-        postedTime: 'Active Hiring',
+        postedTime: 'Curated listing',
         platform: 'Uber Careers',
         applyUrl: `https://www.uber.com/us/en/careers/`,
-        perks: ['Uber Ride Credits & Housing Stipend', 'Real-Time Fleet Scale Engineering', 'High Return Offer Rate']
+        perks: ['Ride Credits & Housing Stipend', 'Real-Time Systems Exposure', 'Return Offer Pathway']
       },
       {
         roleTitle: `Software Engineering Summer Intern`,
         companyName: 'Bloomberg',
         location: 'New York, NY / London, UK / Princeton, NJ',
-        stipendOrSalary: '$50 - $65 / hr ($8,200 - $10,500 / mo) + Luxury Housing',
+        stipendOrSalary: '$50 - $65 / hr ($8,200 - $10,500 / mo) + Housing',
         duration: 'Summer (12 Weeks)',
-        matchPercentage: 89,
+        matchPercentage: 38,
         keySkillsRequired: ['C++ / TypeScript / Python', 'Financial Data Pipelines', 'Real-Time Feeds', 'Microservices'],
         eligibility: 'Degree candidates in CS, Software Engineering, or related technical disciplines',
         workType: 'Hybrid',
-        postedTime: 'Active Hiring',
+        postedTime: 'Curated listing',
         platform: 'Bloomberg Careers',
         applyUrl: `https://www.bloomberg.com/company/careers/`,
-        perks: ['Fully Paid High-Rise NYC Housing', 'Terminal Access & Trading Systems Training', 'Over 85% Full-Time Conversion']
+        perks: ['Corporate Housing Support', 'Financial Systems Training', 'Full-Time Conversion Pathway']
       },
       {
         roleTitle: `Open Source & Developer Tools Engineering Intern`,
@@ -686,14 +687,14 @@ function createFallbackResumeAnalysis(input: {
         location: 'Remote (US / Global)',
         stipendOrSalary: '$48 - $64 / hr ($7,800 - $10,200 / mo)',
         duration: 'Summer (12 Weeks)',
-        matchPercentage: 94,
+        matchPercentage: 38,
         keySkillsRequired: ['Git Internals', 'TypeScript / Ruby', 'GitHub Actions CI/CD', 'Open Source UX'],
         eligibility: 'Open-source contributors, students & early career engineers',
         workType: 'Remote',
-        postedTime: 'Active Hiring',
+        postedTime: 'Curated listing',
         platform: 'GitHub Careers',
         applyUrl: `https://github.com/about/careers`,
-        perks: ['100% Work-From-Anywhere', 'Massive Open Source Production Impact', 'Home Office Setup Grant']
+        perks: ['Remote-First Culture', 'Open Source Impact', 'Home Office Setup Grant']
       }
     ],
     freeCoursesWithCertificates: [
@@ -1391,6 +1392,20 @@ function ensureMinimumTenItems(resultData: any, targetRole?: string, industry?: 
     const missingInternships = dedupeInternships(fallback.recommendedInternships || []).filter((i: any) => !existingInternKeys.has(`${(i.companyName || '').trim().toLowerCase()}__${(i.roleTitle || '').trim().toLowerCase()}`));
     resultData.recommendedInternships = [...resultData.recommendedInternships, ...missingInternships].slice(0, 12);
   }
+  const allCandidateSkillsForInterns = [
+    ...(resultData.extractedDetails?.detectedSkills || []),
+    ...detectedSkills,
+  ].filter(Boolean);
+  resultData.recommendedInternships = resultData.recommendedInternships.map((intern: any) => ({
+    ...intern,
+    matchPercentage: computeInternshipMatchScore(intern.keySkillsRequired || [], allCandidateSkillsForInterns),
+    postedTime: /active\s*hiring|featured\s*active/i.test(String(intern.postedTime || ''))
+      ? 'Curated listing'
+      : (intern.postedTime || 'Curated listing'),
+    perks: Array.isArray(intern.perks)
+      ? intern.perks.map((p: string) => String(p).replace(/1:1\s*bar[\s-]*raiser\s*mentorship/gi, '1:1 Engineer Mentorship'))
+      : intern.perks,
+  }));
 
   // 3. Ensure at least 10 freeCoursesWithCertificates
   if (!Array.isArray(resultData.freeCoursesWithCertificates) || resultData.freeCoursesWithCertificates.length < 10) {
@@ -1792,14 +1807,14 @@ async function startServer() {
 
       const promptSystemInstruction = `You are a world-class Executive Resume Strategist, ATS Optimization Specialist, and Technical Career Coach.
 Your task is to deeply analyze the candidate's exact provided resume against the target role and optional job description.
-Identify technical and soft skill gaps, compute accurate ATS compatibility scores, highlight formatting/impact issues, rewrite weak bullet points into high-impact metric-driven statements, suggest personalized career progression paths, construct an actionable career roadmap, recommend 100% genuine live job opportunities, recommend 100% genuine live internship opportunities (for students, new grads, early career or career changers), 100% free certified courses, step-by-step upskilling roadmaps, AND suggest EXACTLY 10 high-impact, production-grade portfolio project ideas tailored to close the candidate's specific skill gaps and maximize hiring manager interest.
+Identify technical and soft skill gaps, compute accurate ATS compatibility scores, highlight formatting/impact issues, rewrite weak bullet points into high-impact metric-driven statements, suggest personalized career progression paths, construct an actionable career roadmap, recommend curated job opportunities, recommend curated internship opportunities (for students, new grads, early career or career changers), free certified courses, step-by-step upskilling roadmaps, AND suggest EXACTLY 10 high-impact, production-grade portfolio project ideas tailored to close the candidate's specific skill gaps and maximize hiring manager interest.
 
 MANDATORY PERSONALIZATION DIRECTIVE:
 Every single analysis output (portfolio projects, project areas, recommended jobs, recommended internships, free courses, skill gaps, interview questions, and roadmap steps) MUST be 100% dynamic, unique, and strictly customized to the candidate's actual provided resume, detected industry/domain, detected tools & languages, and target role:
 - Deeply inspect the candidate's exact technologies, work history bullets, and education.
 - For portfolioProjectIdeas: Generate EXACTLY 10 distinct, customized, production-ready portfolio projects designed to bridge their missing skills for their target role. If they are in Data/AI generate ML/RAG/Data pipeline projects; if Cloud/DevOps generate K8s/Terraform/observability projects; if Mobile generate iOS/Android/Flutter apps; if Frontend generate Next.js/performance/micro-frontend architectures; if Cyber generate SIEM/pen-testing/security tooling; if Product/Management generate PRDs/analytics platforms; if Full-Stack generate modern scalable systems. Include step-by-step architectures, real GitHub templates, and ready-to-use quantified resume bullets.
-- For recommendedJobs: Generate 10-12 tailored job openings matching their specific skills, experience level, and target role with realistic company profiles, location types (Remote/Hybrid/Onsite), match percentages, and key requirements.
-- For recommendedInternships: Generate 10-12 tailored, genuine, active internship & co-op opportunities (e.g., Google, Microsoft, Meta, Apple, Amazon, Stripe, OpenAI, Datadog, IBM, Uber, Bloomberg, GitHub, etc.) with accurate stipends/salaries ($45-$85/hr or $6,000-$12,000/mo), durations (Summer/Fall/Spring), eligibility criteria, remote/hybrid work types, direct apply links, and attractive perks (such as PPO conversion pathways, 1-on-1 mentorship, housing stipends).
+- For recommendedJobs: Generate 10-12 tailored job openings matching their specific skills, experience level, and target role with realistic company profiles, location types (Remote/Hybrid/Onsite), calibrated match percentages, and key requirements.
+- For recommendedInternships: Generate 10-12 curated internship & co-op listings (e.g., Google, Microsoft, Meta, Apple, Amazon, Stripe, OpenAI, Datadog, IBM, Uber, Bloomberg, GitHub, etc.) with realistic stipends, durations (Summer/Fall/Spring), eligibility criteria, remote/hybrid work types, official career portal links, and honest skill-overlap matchPercentage calibrated strictly to the candidate's actual skills (NEVER inflate everyone to 87-96%). Set postedTime to "Curated listing".
 - For freeCoursesWithCertificates: Recommend 10-12 top-tier 100% free certificate courses (Coursera, freeCodeCamp, edX, Harvard CS50, Google Career Certificates) directly bridging their specific missing critical skills.
 - For tailoredInterviewQuestions: Formulate realistic questions directly probing their specific resume background, tech stack, and missing skill gaps.
 - STRICT HONESTY, LEVEL-MATCHING & GRAMMAR RULES:
@@ -2325,6 +2340,20 @@ ${resumeText ? resumeText : '[See attached file contents]'}`;
             };
           });
         }
+
+        // Normalize recommendedInternships match scores strictly from merged candidate skills
+        if (Array.isArray(resultData.recommendedInternships)) {
+          resultData.recommendedInternships = resultData.recommendedInternships.map((intern: any) => ({
+            ...intern,
+            matchPercentage: computeInternshipMatchScore(intern.keySkillsRequired || [], mergedSkills),
+            postedTime: /active\s*hiring|featured\s*active/i.test(String(intern.postedTime || ''))
+              ? 'Curated listing'
+              : (intern.postedTime || 'Curated listing'),
+            perks: Array.isArray(intern.perks)
+              ? intern.perks.map((p: string) => String(p).replace(/1:1\s*bar[\s-]*raiser\s*mentorship/gi, '1:1 Engineer Mentorship'))
+              : intern.perks,
+          }));
+        }
       }
 
       // Backfill any contact info from raw resume text if AI omitted or generalized them
@@ -2525,9 +2554,10 @@ Provide 3 variations:
     try {
       const ai = getGeminiClient();
 
-      const promptSystemInstruction = `You are an elite Hiring Committee Bar Raiser and Executive Interviewer at a Fortune 500 Tech firm.
-Evaluate the candidate profile objectively as if preparing a pre-interview debrief for the panel.
-Determine hiring recommendation, red flags, panel member specific question guides, salary negotiation tactics, and rubric scores out of 10.`;
+      const promptSystemInstruction = `You are an Objective Hiring Panel Reviewer and experienced Technical Interviewer.
+Evaluate the candidate profile fairly according to their actual experience level and target role, as if preparing a pre-interview debrief for the panel.
+Never hold a fresher, intern, or junior candidate to senior/staff expectations.
+Determine hiring recommendation, realistic gaps/risks, panel member specific question guides, salary negotiation tactics, and rubric scores out of 10.`;
 
       const promptText = `
 Candidate Target Role: ${targetRole || 'Target Role'}
@@ -2680,21 +2710,39 @@ Missing Skill Gaps: ${JSON.stringify(skillGaps || [])}
   app.post('/api/mock-interview/evaluate', async (req, res) => {
     if (!checkAndIncrementDailyUsage(req, res)) return;
     try {
-      const { question, candidateAnswer, persona, targetRole } = req.body;
+      const { question, candidateAnswer, persona, targetRole, difficultyLevel } = req.body;
       if (!candidateAnswer || !question) {
         res.status(400).json({ error: 'Question and answer are required.' });
         return;
       }
 
+      const rawLevel = String(difficultyLevel || '').toLowerCase().trim();
+      const inferredLevel = /fresher|intern|student|graduate|entry/.test(`${rawLevel} ${targetRole || ''}`.toLowerCase()) && !/junior|jr\b/.test(rawLevel)
+        ? 'fresher'
+        : /junior|jr\b/.test(`${rawLevel} ${targetRole || ''}`.toLowerCase())
+          ? 'junior'
+          : /senior|staff|lead|principal/.test(`${rawLevel} ${targetRole || ''}`.toLowerCase())
+            ? 'senior'
+            : 'mid';
+      const isEarlyCareer = inferredLevel === 'fresher' || inferredLevel === 'junior';
+
+      const levelExpectation = isEarlyCareer
+        ? `Evaluate strictly at a ${inferredLevel === 'fresher' ? 'Fresher / Graduate' : 'Junior Developer'} level. Focus on core programming fundamentals, clean problem solving, basic debugging, testing, edge cases, and clear communication. Do NOT use senior/staff buzzwords like "Bar-Raiser", "System Scalability", "Latency SLA", "Monitoring/Telemetry", "Redis distributed caching", "Prometheus", "Kubernetes", or "99.99% availability".`
+        : inferredLevel === 'senior'
+          ? `Evaluate at a Senior / Lead Engineer level, covering architecture trade-offs, scalability, observability, mentoring, and measurable business outcomes.`
+          : `Evaluate at a Mid-Level Engineer level, covering ownership, code maintainability, testing, API design, and practical trade-offs.`;
+
       const ai = getGeminiClient();
-      const promptSystemInstruction = `You are playing the role of an interviewer (${persona || 'Engineering Director'}) evaluating a candidate for the role of ${targetRole || 'Software Professional'}.
+      const promptSystemInstruction = `You are playing the role of an interviewer (${persona || (isEarlyCareer ? 'Junior Developer Hiring Manager' : 'Hiring Manager')}) evaluating a ${inferredLevel}-level candidate for the role of ${targetRole || 'Software Professional'}.
+${levelExpectation}
 Evaluate the candidate's answer using the STAR method (Situation, Task, Action, Result).
-Provide a score out of 100, STAR breakdown, missing key technical/domain terms, strengths, areas to improve, and a refined winning answer example.`;
+Provide a score out of 100, STAR breakdown, missing level-appropriate technical/domain terms, strengths, areas to improve, and a refined winning answer example matching ${inferredLevel} experience (do not fabricate fake enterprise metrics for freshers/juniors).`;
 
       const promptText = `
+Experience Level: ${inferredLevel}
 Interview Question: "${question}"
 Candidate's Spoken/Written Answer: "${candidateAnswer}"
-Interviewer Persona: ${persona || 'Hiring Manager'}
+Interviewer Persona: ${persona || (isEarlyCareer ? 'Junior Developer Hiring Manager' : 'Hiring Manager')}
 Target Role: ${targetRole || 'Software Professional'}
 `;
 
@@ -2716,7 +2764,7 @@ Target Role: ${targetRole || 'Software Professional'}
           missingKeywords: { type: Type.ARRAY, items: { type: Type.STRING } },
           strengthsInAnswer: { type: Type.ARRAY, items: { type: Type.STRING } },
           improvementPoints: { type: Type.ARRAY, items: { type: Type.STRING } },
-          exemplaryAnswer: { type: Type.STRING, description: 'A polished, high-scoring benchmark answer using STAR' },
+          exemplaryAnswer: { type: Type.STRING, description: 'A polished, high-scoring benchmark answer using STAR appropriate to the candidate level' },
           followUpQuestion: { type: Type.STRING, description: 'Logical follow-up question the interviewer would ask next' }
         },
         required: ['overallAnswerScore', 'starScore', 'interviewerFeedback', 'missingKeywords', 'strengthsInAnswer', 'improvementPoints', 'exemplaryAnswer', 'followUpQuestion']
@@ -2743,7 +2791,32 @@ Target Role: ${targetRole || 'Software Professional'}
         console.warn('AI mock interview evaluation fallback:', aiErr?.message || aiErr);
       }
 
-      // High-quality fallback evaluation
+      // Level-appropriate fallback evaluation
+      if (isEarlyCareer) {
+        res.json({
+          overallAnswerScore: 76,
+          starScore: {
+            situation: 19,
+            task: 19,
+            action: 20,
+            result: 18
+          },
+          interviewerFeedback: `Solid ${inferredLevel}-level response showing clear thinking and willingness to learn. Walk through your exact steps, how you tested your code against edge cases, and what you would improve next time.`,
+          missingKeywords: ['Core Fundamentals', 'Edge Cases', 'Testing/Verification', 'Clear Explanation'],
+          strengthsInAnswer: [
+            'Clear explanation of the problem you worked on',
+            'Shows ownership and practical problem-solving approach'
+          ],
+          improvementPoints: [
+            'Briefly mention one edge case you tested or a bug you fixed',
+            'State the concrete outcome (e.g., passed test cases, worked cleanly for users, or what you learned)'
+          ],
+          exemplaryAnswer: `During a project for my ${targetRole || 'Developer'} track, our web app returned wrong results when a user submitted empty or duplicate input (Situation). I needed to fix the validation logic and verify our SQL queries returned accurate rows (Task). I reproduced the bug locally in Python, added input checks and clear error messages, wrote unit tests for normal and edge cases, and pushed the fix through Git with a clear commit message (Action). As a result, all test cases passed and classmates testing the app could submit forms without errors (Result).`,
+          followUpQuestion: 'What edge case gave you the most trouble when testing this, and how did you debug it?'
+        });
+        return;
+      }
+
       res.json({
         overallAnswerScore: 84,
         starScore: {
@@ -2752,18 +2825,24 @@ Target Role: ${targetRole || 'Software Professional'}
           action: 22,
           result: 21
         },
-        interviewerFeedback: 'Strong, articulate answer demonstrating relevant domain familiarity and problem-solving composure. Adding more concrete metrics and specific technical trade-offs will elevate this response to top-tier benchmark status.',
-        missingKeywords: ['System Scalability', 'Monitoring/Telemetry', 'Latency SLA', 'Automated Testing'],
+        interviewerFeedback: 'Strong, articulate answer demonstrating relevant domain familiarity and problem-solving composure. Adding more concrete metrics and specific technical trade-offs will elevate this response further.',
+        missingKeywords: inferredLevel === 'senior'
+          ? ['System Scalability', 'Observability', 'Trade-offs', 'Cross-Team Alignment']
+          : ['Automated Testing', 'API Design', 'Error Handling', 'Maintainability'],
         strengthsInAnswer: [
           'Clear logical progression from problem context to implementation',
           'Good emphasis on proactive collaboration and ownership'
         ],
         improvementPoints: [
-          'Quantify the final outcome with percentage increases or time savings',
-          'Mention specific technical tooling choices and architectural justifications'
+          'Quantify the final outcome with real before/after impact where available',
+          'Explain why you chose that technical approach over alternatives'
         ],
-        exemplaryAnswer: `In my previous role as ${targetRole || 'Software Engineer'}, our core service faced intermittent latency spikes during peak user traffic (Situation). My task was to diagnose the root cause and restructure the query pipeline to meet our sub-100ms SLA (Task). I led the implementation of Redis distributed caching, optimized PostgreSQL database indexes, and established Prometheus metrics alerts (Action). As a result, p95 latency dropped by 45% and system availability remained at 99.99% during peak loads (Result).`,
-        followUpQuestion: 'How did you handle cache invalidation and ensure data consistency during traffic spikes?'
+        exemplaryAnswer: inferredLevel === 'senior'
+          ? `In my previous role as ${targetRole || 'Senior Engineer'}, our core service experienced peak-load bottlenecks (Situation). My task was to redesign the data path while keeping deployments safe (Task). I introduced caching, tuned key SQL indexes, and added clear dashboards and alerts so the team could spot regressions early (Action). Peak response times dropped significantly and incident pages declined during release cycles (Result).`
+          : `In my previous role as ${targetRole || 'Software Engineer'}, our team needed to improve reliability on a frequently updated API endpoint (Situation). I was responsible for adding validation, refactoring slow database queries, and improving test coverage (Task). I profiled the query path, added automated integration tests, and documented the API contract for frontend teammates (Action). Releases became smoother with fewer regressions reported during QA (Result).`,
+        followUpQuestion: inferredLevel === 'senior'
+          ? 'What alternative designs did you reject, and how did you handle rollout risk?'
+          : 'How did you verify that your fix did not introduce regressions in related features?'
       });
     } catch (err: any) {
       console.error('Error evaluating mock interview answer:', err);

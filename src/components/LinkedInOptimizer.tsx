@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { FOUNDER_CONFIG } from '../config/brand';
 import {
   Share2,
   Sparkles,
@@ -69,36 +68,47 @@ export const LinkedInOptimizer: React.FC<LinkedInOptimizerProps> = ({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  // Candidate Branding Details strictly from logged-in currentUser or analyzed resume
-  const candidateName = currentUser?.name || analysis?.extractedDetails?.candidateName || 'Candidate';
-  const candidateRole = currentUser?.targetRole || targetRole || analysis?.extractedDetails?.currentRole || 'Job Seeker';
+  // Candidate Branding Details strictly from analyzed resume first, then logged-in user (never owner fallback)
+  const hasResumeCandidate = Boolean(analysis?.extractedDetails?.candidateName?.trim());
+  const candidateName = analysis?.extractedDetails?.candidateName?.trim() || currentUser?.name?.trim() || 'Candidate';
+  const candidateRole = targetRole?.trim() || analysis?.extractedDetails?.currentRole?.trim() || currentUser?.targetRole?.trim() || 'Job Seeker';
 
-  // LinkedIn Post Generator State
-  const [linkedinUrl, setLinkedinUrl] = useState<string>(
-    currentUser?.linkedinUrl || analysis?.extractedDetails?.linkedin || FOUNDER_CONFIG.linkedinUrl
-  );
-  const [postType, setPostType] = useState<string>('Project Showcase & Technical Deep Dive');
-  const [topic, setTopic] = useState<string>(
+  const buildDefaultTopic = () =>
     analysis?.extractedDetails?.detectedSkills?.length
       ? `Sharing what I have been learning and building with ${analysis.extractedDetails.detectedSkills.slice(0, 4).join(', ')} as a ${candidateRole}`
-      : `Sharing my journey and recent learning projects as a ${candidateRole}`
-  );
+      : `Sharing my journey and recent learning projects as a ${candidateRole}`;
+
+  const resolveCandidateLinkedin = () =>
+    hasResumeCandidate
+      ? (analysis?.extractedDetails?.linkedin || '')
+      : (analysis?.extractedDetails?.linkedin || currentUser?.linkedinUrl || '');
+
+  // LinkedIn Post Generator State
+  const [linkedinUrl, setLinkedinUrl] = useState<string>(resolveCandidateLinkedin);
+  const [postType, setPostType] = useState<string>('Project Showcase & Technical Deep Dive');
+  const [topic, setTopic] = useState<string>(buildDefaultTopic);
   const [tone, setTone] = useState<string>('Inspiring, Technical, and Professional');
   const [isGeneratingPost, setIsGeneratingPost] = useState<boolean>(false);
   const [generatedPost, setGeneratedPost] = useState<GeneratedPostResult | null>(null);
   const [selectedTheme, setSelectedTheme] = useState<'dark-cyber' | 'gradient-blue' | 'minimal-white' | 'tech-purple'>('dark-cyber');
 
   // Outreach & InMail state
-  const [recipientName, setRecipientName] = useState<string>('Alex');
-  const [companyName, setCompanyName] = useState<string>('Google');
+  const [recipientName, setRecipientName] = useState<string>('Hiring Manager');
+  const [companyName, setCompanyName] = useState<string>('Target Company');
   const [outreachType, setOutreachType] = useState<'connection-note' | 'recruiter-pitch' | 'hiring-manager' | 'recommendation'>('connection-note');
 
-  // Sync with currentUser if they log in or update profile
+  // Sync candidate fields whenever analyzed resume or user profile changes
   useEffect(() => {
-    if (currentUser?.linkedinUrl) {
-      setLinkedinUrl(currentUser.linkedinUrl);
-    }
-  }, [currentUser]);
+    setLinkedinUrl(resolveCandidateLinkedin());
+    setTopic(buildDefaultTopic());
+  }, [
+    analysis?.extractedDetails?.candidateName,
+    analysis?.extractedDetails?.linkedin,
+    analysis?.extractedDetails?.currentRole,
+    targetRole,
+    currentUser?.linkedinUrl,
+    currentUser?.targetRole
+  ]);
 
   const handleGenerateProfile = async () => {
     setIsLoadingProfile(true);
@@ -246,11 +256,15 @@ export const LinkedInOptimizer: React.FC<LinkedInOptimizerProps> = ({
             <strong className="text-slate-900 dark:text-white underline decoration-blue-500 underline-offset-2">
               {candidateName}
             </strong>
-            {currentUser && (
+            {hasResumeCandidate ? (
+              <span className="ml-2 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                ✓ Resume Synced
+              </span>
+            ) : currentUser ? (
               <span className="ml-2 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
                 ✓ Account Active
               </span>
-            )}
+            ) : null}
           </p>
         </div>
 

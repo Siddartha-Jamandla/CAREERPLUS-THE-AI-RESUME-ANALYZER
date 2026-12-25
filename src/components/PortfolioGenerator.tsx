@@ -52,12 +52,19 @@ export const PortfolioGenerator: React.FC<PortfolioGeneratorProps> = ({
   targetRole,
   onNavigateBack
 }) => {
-  // Candidate identity derivation strictly from current user / analyzed resume (no hardcoded owner data)
-  const resolvedName = analysisData?.extractedDetails?.candidateName || currentUser?.name || '';
-  const resolvedRole = targetRole || analysisData?.extractedDetails?.currentRole || currentUser?.targetRole || '';
-  const resolvedEmail = analysisData?.extractedDetails?.email || currentUser?.email || '';
-  const resolvedGithub = analysisData?.extractedDetails?.github || currentUser?.githubUrl || '';
-  const resolvedLinkedin = analysisData?.extractedDetails?.linkedin || currentUser?.linkedinUrl || '';
+  // Candidate identity derivation strictly from analyzed resume first, then current user (no hardcoded owner data)
+  const hasResumeCandidate = Boolean(analysisData?.extractedDetails?.candidateName?.trim());
+  const resolvedName = analysisData?.extractedDetails?.candidateName?.trim() || currentUser?.name?.trim() || 'Your Name';
+  const resolvedRole = targetRole?.trim() || analysisData?.extractedDetails?.currentRole?.trim() || currentUser?.targetRole?.trim() || 'Your Target Role';
+  const resolvedEmail = hasResumeCandidate
+    ? (analysisData?.extractedDetails?.email || '')
+    : (analysisData?.extractedDetails?.email || currentUser?.email || '');
+  const resolvedGithub = hasResumeCandidate
+    ? (analysisData?.extractedDetails?.github || '')
+    : (analysisData?.extractedDetails?.github || currentUser?.githubUrl || '');
+  const resolvedLinkedin = hasResumeCandidate
+    ? (analysisData?.extractedDetails?.linkedin || '')
+    : (analysisData?.extractedDetails?.linkedin || currentUser?.linkedinUrl || '');
   const resolvedExp = analysisData?.extractedDetails?.yearsExperience || currentUser?.yearsOfExperience || '';
   const resolvedSkills: string[] = Array.from(
     new Set<string>(
@@ -456,13 +463,17 @@ export const PortfolioGenerator: React.FC<PortfolioGeneratorProps> = ({
             <p className="text-blue-200 text-xs sm:text-sm max-w-2xl font-medium leading-relaxed">
               Generate, customize, and deploy a self-contained, responsive tech portfolio website tailored for{' '}
               <strong className="text-white underline decoration-blue-400 underline-offset-2">
-                {currentUser?.name || resolvedName}
+                {resolvedName}
               </strong>
-              {currentUser && (
+              {hasResumeCandidate ? (
+                <span className="ml-2 px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-300 text-[11px] font-bold">
+                  ✓ Resume Synced
+                </span>
+              ) : currentUser ? (
                 <span className="ml-2 px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-300 text-[11px] font-bold">
                   ✓ Profile Synced
                 </span>
-              )}
+              ) : null}
             </p>
           </div>
 
