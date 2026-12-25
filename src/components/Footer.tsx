@@ -62,13 +62,13 @@ export const Footer: React.FC<FooterProps> = ({
                   <div className="min-w-0 flex-1">
                     <span className="text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider flex items-center space-x-1">
                       <Award className="w-3 h-3 text-[#fcbc19] inline" />
-                      <span>Meet the Founder</span>
+                      <span>Meet the Founder and CEO</span>
                     </span>
                     <h5 className="text-xs font-black text-[#012758] dark:text-white truncate">
                       Siddartha Jamandla
                     </h5>
                     <p className="text-[10px] text-slate-600 dark:text-slate-300 truncate font-semibold">
-                      AIML Engineer & AI Systems Architect
+                      Founder and CEO of CareerPlus+
                     </p>
                     <p className="text-[9px] text-slate-500 dark:text-slate-400 truncate">
                       Hyderabad, Telangana, India (500013)
@@ -100,7 +100,7 @@ export const Footer: React.FC<FooterProps> = ({
                     href="https://github.com/Siddartha-Jamandla"
                     target="_blank"
                     rel="noreferrer"
-                    title="GitHub Portfolio"
+                    title="GitHub"
                     className="p-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-[#012758] border border-slate-200 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:text-white transition-all text-[11px] flex items-center space-x-1"
                   >
                     <Github className="w-3.5 h-3.5" />

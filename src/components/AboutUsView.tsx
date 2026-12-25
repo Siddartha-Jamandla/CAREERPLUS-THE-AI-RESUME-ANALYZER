@@ -131,11 +131,11 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
                   Siddartha Jamandla
                 </h2>
                 <span className="px-2.5 py-0.5 bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 text-[10px] font-extrabold rounded-full uppercase">
-                  Founder & Chief Architect
+                  Founder and CEO
                 </span>
               </div>
               <p className="text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400">
-                AIML Engineer & AI Systems Architect
+                Founder and CEO of CareerPlus+
               </p>
               <div className="flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
                 <MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" />
@@ -145,6 +145,15 @@ export const AboutUsView: React.FC<AboutUsViewProps> = ({
           </div>
 
           <div className="flex flex-wrap gap-2 w-full md:w-auto">
+            <a
+              href="https://siddartha-jamandla.github.io/MY-Portfolio/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-xs transition-all flex items-center space-x-1.5 cursor-pointer"
+            >
+              <Globe className="w-3.5 h-3.5 text-white" />
+              <span>View Portfolio</span>
+            </a>
             <button
               onClick={onOpenFounderModal}
               className="px-4 py-2 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-extrabold text-xs rounded-xl shadow-xs transition-all flex items-center space-x-1.5 cursor-pointer"

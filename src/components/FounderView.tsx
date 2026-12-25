@@ -176,7 +176,7 @@ export const FounderView: React.FC<FounderViewProps> = ({
             <div className="space-y-2">
               <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                <span>Founder & Chief AI Systems Architect</span>
+                <span>Founder and CEO</span>
               </div>
 
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
@@ -202,12 +202,23 @@ export const FounderView: React.FC<FounderViewProps> = ({
 
               <div className="flex items-center space-x-1.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Creator of CareerPlus+</span>
+                <span>Founder and CEO of CareerPlus+</span>
               </div>
             </div>
 
             {/* Quick Action Contact Links */}
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 pt-3">
+              <a
+                href="https://siddartha-jamandla.github.io/MY-Portfolio/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl transition-all shadow-md flex items-center space-x-1.5 cursor-pointer border border-emerald-400/40"
+              >
+                <Globe className="w-4 h-4 text-white" />
+                <span>View Portfolio</span>
+                <ExternalLink className="w-3 h-3 text-emerald-100 ml-0.5" />
+              </a>
+
               <a
                 href="mailto:jamandlasiddartha@gmail.com"
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center space-x-1.5 cursor-pointer"
@@ -245,7 +256,7 @@ export const FounderView: React.FC<FounderViewProps> = ({
                 className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs rounded-xl transition-all border border-slate-700 flex items-center space-x-1.5 cursor-pointer"
               >
                 <Github className="w-4 h-4 text-purple-300" />
-                <span>GitHub Portfolio</span>
+                <span>GitHub</span>
                 <ExternalLink className="w-3 h-3 text-slate-400 ml-0.5" />
               </a>
             </div>
@@ -279,7 +290,7 @@ export const FounderView: React.FC<FounderViewProps> = ({
             "As an AIML engineering student, my core passion is turning cutting-edge artificial intelligence models into practical, empowering software tools that tangibly elevate people's lives and careers."
           </blockquote>
           <div className="mt-2 text-right text-xs font-bold text-slate-900 dark:text-white">
-            — Siddartha Jamandla, Founder
+            — Siddartha Jamandla, Founder and CEO
           </div>
         </div>
       </div>
@@ -398,6 +409,15 @@ export const FounderView: React.FC<FounderViewProps> = ({
         </div>
 
         <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 shrink-0 w-full sm:w-auto">
+          <a
+            href="https://siddartha-jamandla.github.io/MY-Portfolio/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl transition-all shadow-md flex items-center justify-center space-x-1.5 cursor-pointer border border-emerald-400/40"
+          >
+            <Globe className="w-4 h-4 text-white" />
+            <span>View Portfolio</span>
+          </a>
           <a
             href="mailto:jamandlasiddartha@gmail.com"
             className="px-4 py-2.5 bg-white text-slate-900 hover:bg-slate-100 font-extrabold text-xs rounded-xl transition-all shadow-md flex items-center justify-center space-x-1.5 cursor-pointer"

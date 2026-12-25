@@ -17,7 +17,7 @@ export const FounderModal: React.FC<FounderModalProps> = ({ isOpen, onClose }) =
         <div className="h-32 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 relative p-6 flex items-start justify-between">
           <div className="flex items-center space-x-2 text-amber-300 font-extrabold text-xs uppercase tracking-widest bg-slate-950/40 px-3 py-1 rounded-full backdrop-blur-md">
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>Founder & Chief Architect</span>
+            <span>Founder and CEO</span>
           </div>
           <button
             onClick={onClose}
@@ -48,11 +48,11 @@ export const FounderModal: React.FC<FounderModalProps> = ({ isOpen, onClose }) =
                   Siddartha Jamandla
                 </h3>
                 <span className="px-2.5 py-0.5 bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 text-[10px] font-extrabold rounded-full uppercase">
-                  Founder & Chief Architect
+                  Founder and CEO
                 </span>
               </div>
               <p className="text-xs font-bold text-blue-600 dark:text-blue-400">
-                AIML Engineer & AI Systems Architect
+                Founder and CEO of CareerPlus+
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                 Hyderabad, Telangana, India 500013 • AIML Engineering Student
@@ -120,6 +120,15 @@ export const FounderModal: React.FC<FounderModalProps> = ({ isOpen, onClose }) =
           {/* Connect & Social Actions */}
           <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="https://siddartha-jamandla.github.io/MY-Portfolio/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-colors flex items-center space-x-1.5"
+              >
+                <Globe className="w-3.5 h-3.5" />
+                <span>View Portfolio</span>
+              </a>
               <a
                 href="https://www.linkedin.com/in/siddartha-jamandla-97350b384?utm_source=share_via&utm_content=profile&utm_medium=member_android"
                 target="_blank"

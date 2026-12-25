@@ -3632,7 +3632,7 @@ Always answer ANY career, job market, resume, portfolio, technical concept, lead
       name: 'Siddartha Jamandla',
       email: 'jamandlasiddartha@gmail.com',
       passwordHash: 'admin123',
-      targetRole: 'AIML Engineer & AI Systems Architect',
+      targetRole: 'Founder and CEO of CareerPlus+',
       yearsOfExperience: 'Student / Engineer',
       preferredLocation: 'Hyderabad, Telangana, India 500013',
       preferredSalary: '$120,000 - $180,000',
